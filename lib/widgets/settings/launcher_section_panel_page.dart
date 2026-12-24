@@ -19,12 +19,26 @@
 import 'dart:async';
 
 import 'package:flauncher/providers/apps_service.dart';
+import 'package:flauncher/widgets/category_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:flauncher/l10n/generated/app_localizations.dart';
 
 import '../../models/category.dart';
+
+const List<Color> _categoryColorPalette = [
+  Color(0xFFF5A623), // ámbar
+  Color(0xFF00E5C7), // cian
+  Color(0xFF5B6EF5), // azul-violeta
+  Color(0xFF2ECC71), // verde esmeralda
+  Color(0xFF7C8699), // gris pizarra
+  Color(0xFFE74C3C), // rojo
+  Color(0xFFE91E8C), // rosa
+  Color(0xFF9B59B6), // púrpura
+  Color(0xFF3498DB), // azul cielo
+  Color(0xFFFF8A00), // naranja
+];
 
 class _SettingsState extends ChangeNotifier
 {
@@ -280,6 +294,7 @@ class _CategorySettingsState extends State<_CategorySettings>
   int _columnsCount;
   int _rowHeight;
   String _name;
+  Color? _color;
 
   late Category? _category;
 
@@ -315,6 +330,7 @@ class _CategorySettingsState extends State<_CategorySettings>
       _categoryType = _category!.type;
       _columnsCount = _category!.columnsCount;
       _rowHeight = _category!.rowHeight;
+      _color = _category!.color;
     }
 
     _nameController = TextEditingController(text: _name);
@@ -374,6 +390,21 @@ class _CategorySettingsState extends State<_CategorySettings>
 
               return null;
             }
+          )
+        ),
+        _listTile(
+          context,
+          Text("Color"),
+          Padding(
+            padding: EdgeInsets.only(top: 4),
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                _colorSwatch(null),
+                for (final color in _categoryColorPalette) _colorSwatch(color),
+              ],
+            ),
           )
         ),
         _listTile(
@@ -503,13 +534,45 @@ class _CategorySettingsState extends State<_CategorySettings>
       initialColumnsCount = _category!.columnsCount;
       initialRowHeight = _category!.rowHeight;
     }
+    Color? initialColor = _category?.color;
 
     bool dirty = initialSort != _categorySort || initialType != _categoryType
         || initialColumnsCount != _columnsCount
-        || initialRowHeight != _rowHeight || initialName != _name ;
+        || initialRowHeight != _rowHeight || initialName != _name
+        || initialColor?.value != _color?.value;
 
     _SettingsState state = context.read();
     state.setFlags(_name.isNotEmpty, dirty);
+  }
+
+  Widget _colorSwatch(Color? color) {
+    final bool selected = _color?.value == color?.value;
+    final Color displayColor = color ?? CategoryHeader.defaultAccentByName[_name] ?? const Color(0xFF00E5C7);
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: () {
+        setState(() {
+          _color = color;
+        });
+        _notifyChange();
+      },
+      child: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: displayColor,
+          border: Border.all(
+            color: selected ? Colors.white : Colors.transparent,
+            width: 3,
+          ),
+        ),
+        child: color == null
+            ? Icon(Icons.auto_awesome, size: 16, color: Colors.white.withOpacity(0.85))
+            : (selected ? Icon(Icons.check, size: 18, color: Colors.white) : null),
+      ),
+    );
   }
 
   Future<void> _save() async
@@ -517,7 +580,7 @@ class _CategorySettingsState extends State<_CategorySettings>
     final AppsService service = context.read();
     if (_creating) {
       await service.addCategory(_name, sort: _categorySort, type: _categoryType,
-          columnsCount: _columnsCount, rowHeight: _rowHeight
+          columnsCount: _columnsCount, rowHeight: _rowHeight, color: _color
       );
 
       _SettingsState state = context.read();
@@ -525,7 +588,7 @@ class _CategorySettingsState extends State<_CategorySettings>
     }
     else {
       await service.updateCategory(_category!.id, _name, _categorySort,
-          _categoryType, _columnsCount, _rowHeight
+          _categoryType, _columnsCount, _rowHeight, color: _color
       );
 
       _notifyChange();

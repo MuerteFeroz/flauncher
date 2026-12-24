@@ -18,6 +18,7 @@
 
 import 'dart:async';
 import 'dart:collection';
+import 'dart:ui';
 import 'package:collection/collection.dart' as collection;
 
 import 'package:drift/drift.dart';
@@ -352,6 +353,7 @@ class AppsService extends ChangeNotifier
     CategoryType type = Category.Type,
     int columnsCount = Category.ColumnsCount,
     int rowHeight = Category.RowHeight,
+    Color? color,
     bool shouldNotifyListeners = true
   }) async {
     List<CategoriesCompanion> orderedCategories = [];
@@ -362,7 +364,11 @@ class AppsService extends ChangeNotifier
 
     try {
       newCategoryId = await _database.transaction(() async {
-        int newCategoryId = await _database.insertCategory(CategoriesCompanion.insert(name: categoryName, order: 0));
+        int newCategoryId = await _database.insertCategory(CategoriesCompanion.insert(
+          name: categoryName,
+          order: 0,
+          colorValue: Value(color?.value),
+        ));
         await _database.updateCategories(orderedCategories);
 
         return newCategoryId;
@@ -376,6 +382,7 @@ class AppsService extends ChangeNotifier
           type: type,
           columnsCount: columnsCount,
           rowHeight: rowHeight,
+          colorValue: color?.value,
           order: 0
       );
       newCategories[newCategoryId] = newCategory;
@@ -406,6 +413,7 @@ class AppsService extends ChangeNotifier
     CategoryType type,
     int columnsCount,
     int rowHeight, {
+    Color? color,
     bool shouldNotifyListeners = true
     }) async
   {
@@ -417,7 +425,8 @@ class AppsService extends ChangeNotifier
       sort: Value(sort),
       type: Value(type),
       columnsCount: Value(columnsCount),
-      rowHeight: Value(rowHeight)
+      rowHeight: Value(rowHeight),
+      colorValue: Value(color?.value)
     ));
 
     CategorySort oldSort = category!.sort;
@@ -427,6 +436,7 @@ class AppsService extends ChangeNotifier
     category.type = type;
     category.columnsCount = columnsCount;
     category.rowHeight = rowHeight;
+    category.colorValue = color?.value;
 
     if (oldSort != sort) {
       sortCategory(category);

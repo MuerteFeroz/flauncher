@@ -74,7 +74,7 @@ class AppsGrid extends StatelessWidget
           selector: (context, service) => service.showCategoryTitles,
           builder: (context, showCategoriesTitle, _) {
             if (showCategoriesTitle) {
-              return CategoryHeader(name: category.name);
+              return CategoryHeader(category: category);
             }
 
             return SizedBox.shrink();

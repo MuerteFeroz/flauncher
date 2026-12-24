@@ -238,9 +238,15 @@ class $CategoriesTable extends Categories
   late final GeneratedColumn<int> order = GeneratedColumn<int>(
       'order', aliasedName, false,
       type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _colorValueMeta =
+      const VerificationMeta('colorValue');
+  @override
+  late final GeneratedColumn<int> colorValue = GeneratedColumn<int>(
+      'color_value', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns =>
-      [id, name, sort, type, rowHeight, columnsCount, order];
+      [id, name, sort, type, rowHeight, columnsCount, order, colorValue];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -278,6 +284,12 @@ class $CategoriesTable extends Categories
     } else if (isInserting) {
       context.missing(_orderMeta);
     }
+    if (data.containsKey('color_value')) {
+      context.handle(
+          _colorValueMeta,
+          colorValue.isAcceptableOrUnknown(
+              data['color_value']!, _colorValueMeta));
+    }
     return context;
   }
 
@@ -301,6 +313,8 @@ class $CategoriesTable extends Categories
           .read(DriftSqlType.int, data['${effectivePrefix}sort'])!),
       type: $CategoriesTable.$convertertype.fromSql(attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}type'])!),
+      colorValue: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}color_value']),
     );
   }
 
@@ -323,6 +337,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
   final Value<int> rowHeight;
   final Value<int> columnsCount;
   final Value<int> order;
+  final Value<int?> colorValue;
   const CategoriesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -331,6 +346,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     this.rowHeight = const Value.absent(),
     this.columnsCount = const Value.absent(),
     this.order = const Value.absent(),
+    this.colorValue = const Value.absent(),
   });
   CategoriesCompanion.insert({
     this.id = const Value.absent(),
@@ -340,6 +356,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     this.rowHeight = const Value.absent(),
     this.columnsCount = const Value.absent(),
     required int order,
+    this.colorValue = const Value.absent(),
   })  : name = Value(name),
         order = Value(order);
   static Insertable<Category> custom({
@@ -350,6 +367,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     Expression<int>? rowHeight,
     Expression<int>? columnsCount,
     Expression<int>? order,
+    Expression<int>? colorValue,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -359,6 +377,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
       if (rowHeight != null) 'row_height': rowHeight,
       if (columnsCount != null) 'columns_count': columnsCount,
       if (order != null) 'order': order,
+      if (colorValue != null) 'color_value': colorValue,
     });
   }
 
@@ -369,7 +388,8 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
       Value<CategoryType>? type,
       Value<int>? rowHeight,
       Value<int>? columnsCount,
-      Value<int>? order}) {
+      Value<int>? order,
+      Value<int?>? colorValue}) {
     return CategoriesCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
@@ -378,6 +398,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
       rowHeight: rowHeight ?? this.rowHeight,
       columnsCount: columnsCount ?? this.columnsCount,
       order: order ?? this.order,
+      colorValue: colorValue ?? this.colorValue,
     );
   }
 
@@ -407,6 +428,9 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     if (order.present) {
       map['order'] = Variable<int>(order.value);
     }
+    if (colorValue.present) {
+      map['color_value'] = Variable<int>(colorValue.value);
+    }
     return map;
   }
 
@@ -419,7 +443,8 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
           ..write('type: $type, ')
           ..write('rowHeight: $rowHeight, ')
           ..write('columnsCount: $columnsCount, ')
-          ..write('order: $order')
+          ..write('order: $order, ')
+          ..write('colorValue: $colorValue')
           ..write(')'))
         .toString();
   }
@@ -972,6 +997,7 @@ typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
   Value<int> rowHeight,
   Value<int> columnsCount,
   required int order,
+  Value<int?> colorValue,
 });
 typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
   Value<int> id,
@@ -981,6 +1007,7 @@ typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
   Value<int> rowHeight,
   Value<int> columnsCount,
   Value<int> order,
+  Value<int?> colorValue,
 });
 
 class $$CategoriesTableTableManager extends RootTableManager<
@@ -1007,6 +1034,7 @@ class $$CategoriesTableTableManager extends RootTableManager<
             Value<int> rowHeight = const Value.absent(),
             Value<int> columnsCount = const Value.absent(),
             Value<int> order = const Value.absent(),
+            Value<int?> colorValue = const Value.absent(),
           }) =>
               CategoriesCompanion(
             id: id,
@@ -1016,6 +1044,7 @@ class $$CategoriesTableTableManager extends RootTableManager<
             rowHeight: rowHeight,
             columnsCount: columnsCount,
             order: order,
+            colorValue: colorValue,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
@@ -1025,6 +1054,7 @@ class $$CategoriesTableTableManager extends RootTableManager<
             Value<int> rowHeight = const Value.absent(),
             Value<int> columnsCount = const Value.absent(),
             required int order,
+            Value<int?> colorValue = const Value.absent(),
           }) =>
               CategoriesCompanion.insert(
             id: id,
@@ -1034,6 +1064,7 @@ class $$CategoriesTableTableManager extends RootTableManager<
             rowHeight: rowHeight,
             columnsCount: columnsCount,
             order: order,
+            colorValue: colorValue,
           ),
         ));
 }
@@ -1077,6 +1108,11 @@ class $$CategoriesTableFilterComposer
 
   ColumnFilters<int> get order => $state.composableBuilder(
       column: $state.table.order,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<int> get colorValue => $state.composableBuilder(
+      column: $state.table.colorValue,
       builder: (column, joinBuilders) =>
           ColumnFilters(column, joinBuilders: joinBuilders));
 
@@ -1129,6 +1165,11 @@ class $$CategoriesTableOrderingComposer
 
   ColumnOrderings<int> get order => $state.composableBuilder(
       column: $state.table.order,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<int> get colorValue => $state.composableBuilder(
+      column: $state.table.colorValue,
       builder: (column, joinBuilders) =>
           ColumnOrderings(column, joinBuilders: joinBuilders));
 }

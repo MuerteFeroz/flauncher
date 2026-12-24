@@ -60,6 +60,8 @@ class Categories extends Table
   IntColumn get columnsCount => integer().withDefault(const Constant(Category.ColumnsCount))();
 
   IntColumn get order => integer()();
+
+  IntColumn get colorValue => integer().nullable()();
 }
 
 @UseRowClass(LauncherSpacer)
@@ -95,7 +97,7 @@ class FLauncherDatabase extends _$FLauncherDatabase
   FLauncherDatabase.inMemory() : super(LazyDatabase(() => NativeDatabase.memory()));
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -124,6 +126,9 @@ class FLauncherDatabase extends _$FLauncherDatabase
           if (from < 7) {
             await migrator.createTable(launcherSpacers);
             await migrator.dropColumn(apps, "sideloaded");
+          }
+          if (from < 8) {
+            await migrator.addColumn(categories, categories.colorValue);
           }
         },
         beforeOpen: (openingDetails) async {

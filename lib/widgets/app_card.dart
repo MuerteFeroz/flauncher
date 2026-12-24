@@ -23,6 +23,7 @@ import 'package:flauncher/app_image_type.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/application_info_panel.dart';
+import 'package:flauncher/widgets/category_header.dart';
 import 'package:flauncher/widgets/focus_keyboard_listener.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -205,26 +206,53 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
             return Ink.image(image: tuple.item2, fit: BoxFit.cover);
           }
           else {
-            return Padding(
-              padding: const EdgeInsets.all(8),
-              child: Row(
+            final Color accent = CategoryHeader.accentFor(widget.category);
+
+            return Ink(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color.lerp(accent, Colors.black, 0.35)!,
+                    Color.lerp(accent, Colors.black, 0.75)!,
+                  ],
+                ),
+              ),
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  Expanded(
-                    flex: 2,
-                    child: Ink.image(
-                      image: tuple.item2,
-                      height: double.maxFinite,
+                  Center(
+                    child: FractionallySizedBox(
+                      widthFactor: 0.42,
+                      heightFactor: 0.42,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          boxShadow: [BoxShadow(color: Colors.black38, blurRadius: 10, offset: Offset(0, 4))],
+                        ),
+                        child: Image(image: tuple.item2, fit: BoxFit.contain),
+                      ),
                     ),
                   ),
-                  Flexible(
-                    flex: 3,
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 8),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(10, 18, 10, 8),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Colors.transparent, Colors.black.withOpacity(0.75)],
+                        ),
+                      ),
                       child: Text(
                         app.name,
-                        style: Theme.of(context).textTheme.bodySmall,
+                        style: Theme.of(context).textTheme.bodySmall!.copyWith(fontWeight: FontWeight.w600),
                         overflow: TextOverflow.ellipsis,
-                        maxLines: 3,
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
                       ),
                     ),
                   ),

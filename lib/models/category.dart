@@ -17,6 +17,7 @@
  */
 
 import 'dart:collection';
+import 'dart:ui';
 
 import 'app.dart';
 
@@ -67,7 +68,11 @@ class Category extends LauncherSection
 
   CategoryType type;
 
+  int? colorValue;
+
   final List<App> applications;
+
+  Color? get color => colorValue == null ? null : Color(colorValue!);
 
   Category({
     required this.name,
@@ -76,7 +81,8 @@ class Category extends LauncherSection
     this.columnsCount = Category.ColumnsCount,
     this.rowHeight = Category.RowHeight,
     this.sort = Category.Sort,
-    this.type = Category.Type
+    this.type = Category.Type,
+    this.colorValue
   }):   applications = [],
         super(id: id, order: order);
 
@@ -88,7 +94,8 @@ class Category extends LauncherSection
     this.columnsCount = Category.ColumnsCount,
     this.rowHeight = Category.RowHeight,
     this.sort = Category.Sort,
-    this.type = Category.Type
+    this.type = Category.Type,
+    this.colorValue
   }): super(id: id, order: order);
 
   Category unmodifiable() {
@@ -100,6 +107,7 @@ class Category extends LauncherSection
       rowHeight: rowHeight,
       sort: sort,
       type: type,
+      colorValue: colorValue,
       applications: UnmodifiableListView(applications));
   }
 }
