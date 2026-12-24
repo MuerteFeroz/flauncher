@@ -40,4 +40,23 @@ class DefaultCategories {
     "com.internet.tvbrowser", // NAVEGADOR
     "com.android.tv.settings", // Ajustes
   };
+
+  /// Apps destacadas que aparecen primero, en su propia categoría.
+  static const Set<String> favoritos = {
+    "org.smarttube.stable", // SmartTube
+    "com.netflix.ninja", // Netflix
+    "com.amazon.amazonvideo.livingroom", // Prime Video
+    "com.disney.disneyplus", // Disney+
+    "com.plexapp.android", // Plex
+    "com.google.android.youtube.tv", // YouTube
+    "com.tdtchannels.player", // TDTChannels Player
+  };
+
+  /// Apps que se ocultan por defecto (quedan instaladas y usables, pero
+  /// no se muestran en la parrilla; el usuario puede revelarlas desde
+  /// Ajustes > Aplicaciones > Ocultas).
+  static const Set<String> hiddenByDefault = {
+    "com.cybercat.acbridge", // ACBridge
+    "me.efesser.flauncher", // el propio launcher
+  };
 }

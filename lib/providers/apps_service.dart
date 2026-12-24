@@ -117,16 +117,25 @@ class AppsService extends ChangeNotifier
       );
   }
 
-  Future<void> _initDefaultCategories() {
-    final streamingApps = _applications.values.where((app) => DefaultCategories.streaming.contains(app.packageName));
-    final juegosApps = _applications.values.where((app) => DefaultCategories.juegos.contains(app.packageName));
-    final herramientasApps = _applications.values.where((app) => DefaultCategories.herramientas.contains(app.packageName));
-    final otrasApps = _applications.values.where((app) =>
+  Future<void> _initDefaultCategories() async {
+    for (final app in _applications.values) {
+      if (DefaultCategories.hiddenByDefault.contains(app.packageName)) {
+        app.hidden = true;
+        await _database.updateApp(app.packageName, const AppsCompanion(hidden: Value(true)));
+      }
+    }
+
+    final visibleApps = _applications.values.where((app) => !app.hidden);
+    final favoritosApps = visibleApps.where((app) => DefaultCategories.favoritos.contains(app.packageName));
+    final streamingApps = visibleApps.where((app) => DefaultCategories.streaming.contains(app.packageName));
+    final juegosApps = visibleApps.where((app) => DefaultCategories.juegos.contains(app.packageName));
+    final herramientasApps = visibleApps.where((app) => DefaultCategories.herramientas.contains(app.packageName));
+    final otrasApps = visibleApps.where((app) =>
         !DefaultCategories.streaming.contains(app.packageName) &&
         !DefaultCategories.juegos.contains(app.packageName) &&
         !DefaultCategories.herramientas.contains(app.packageName));
 
-    return _database.transaction(() async {
+    await _database.transaction(() async {
       Future<void> seedCategory(String name, Iterable<App> apps) async {
         if (apps.isEmpty) return;
 
@@ -137,11 +146,17 @@ class AppsService extends ChangeNotifier
         }
       }
 
-      await seedCategory("Streaming", streamingApps);
-      await seedCategory("Juegos", juegosApps);
-      await seedCategory("Herramientas", herramientasApps);
+      // Cada llamada a addCategory inserta la nueva categoría en el orden 0 y
+      // desplaza las anteriores; se llama en orden inverso al visual deseado
+      // (Favoritos, Streaming, Juegos, Herramientas, Otras) para que quede así.
       await seedCategory("Otras", otrasApps);
+      await seedCategory("Herramientas", herramientasApps);
+      await seedCategory("Juegos", juegosApps);
+      await seedCategory("Streaming", streamingApps);
+      await seedCategory("Favoritos", favoritosApps);
     });
+
+    _launcherSections.sort((ls0, ls1) => ls0.order.compareTo(ls1.order));
   }
 
   Future<void> _refreshState({bool shouldNotifyListeners = true}) async {
