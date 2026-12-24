@@ -22,6 +22,7 @@ import 'package:collection/collection.dart' as collection;
 
 import 'package:drift/drift.dart';
 import 'package:flauncher/database.dart';
+import 'package:flauncher/default_categories.dart';
 import 'package:flauncher/flauncher_channel.dart';
 import 'package:flutter/foundation.dart' hide Category;
 import 'package:tuple/tuple.dart';
@@ -117,29 +118,29 @@ class AppsService extends ChangeNotifier
   }
 
   Future<void> _initDefaultCategories() {
-    final tvApplications = _applications.values.where((application) => application.sideloaded == false);
-    final nonTvApplications = _applications.values.where((application) => application.sideloaded == true);
+    final streamingApps = _applications.values.where((app) => DefaultCategories.streaming.contains(app.packageName));
+    final juegosApps = _applications.values.where((app) => DefaultCategories.juegos.contains(app.packageName));
+    final herramientasApps = _applications.values.where((app) => DefaultCategories.herramientas.contains(app.packageName));
+    final otrasApps = _applications.values.where((app) =>
+        !DefaultCategories.streaming.contains(app.packageName) &&
+        !DefaultCategories.juegos.contains(app.packageName) &&
+        !DefaultCategories.herramientas.contains(app.packageName));
 
     return _database.transaction(() async {
-      if (tvApplications.isNotEmpty) {
-        int categoryId = await addCategory("TV Applications",
-            type: CategoryType.grid, shouldNotifyListeners: false
-        );
+      Future<void> seedCategory(String name, Iterable<App> apps) async {
+        if (apps.isEmpty) return;
 
-        Category tvAppsCategory = _categoriesById[categoryId]!;
-        for (final app in tvApplications) {
-          await addToCategory(app, tvAppsCategory, shouldNotifyListeners: false);
+        int categoryId = await addCategory(name, type: CategoryType.grid, shouldNotifyListeners: false);
+        Category category = _categoriesById[categoryId]!;
+        for (final app in apps) {
+          await addToCategory(app, category, shouldNotifyListeners: false);
         }
       }
-      if (nonTvApplications.isNotEmpty) {
-        int categoryId = await addCategory("Non-TV Applications",
-          shouldNotifyListeners: false,
-        );
-        Category nonTvAppsCategory = _categoriesById[categoryId]!;
-        for (final app in nonTvApplications) {
-          await addToCategory(app, nonTvAppsCategory, shouldNotifyListeners: false);
-        }
-      }
+
+      await seedCategory("Streaming", streamingApps);
+      await seedCategory("Juegos", juegosApps);
+      await seedCategory("Herramientas", herramientasApps);
+      await seedCategory("Otras", otrasApps);
     });
   }
 
