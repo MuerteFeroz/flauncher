@@ -17,6 +17,7 @@
  */
 
 import 'package:flauncher/actions.dart';
+import 'package:flauncher/app_colors.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/launcher_state.dart';
 import 'package:flutter/foundation.dart';
@@ -35,17 +36,17 @@ class FLauncherApp extends StatelessWidget
     BackIntent()
   ]);
 
-  static const MaterialColor _swatch = MaterialColor(0xFF011526, <int, Color>{
-    50: Color(0xFF36A0FA),
-    100: Color(0xFF067BDE),
-    200: Color(0xFF045CA7),
-    300: Color(0xFF033662),
-    400: Color(0xFF022544),
-    500: Color(0xFF011526),
-    600: Color(0xFF000508),
-    700: Color(0xFF000000),
-    800: Color(0xFF000000),
-    900: Color(0xFF000000),
+  static const MaterialColor _swatch = MaterialColor(0xFFF5A623, <int, Color>{
+    50: Color(0xFFFFE9C2),
+    100: Color(0xFFFBCB73),
+    200: FLauncherColors.cyan,
+    300: FLauncherColors.card,
+    400: FLauncherColors.background,
+    500: FLauncherColors.amber,
+    600: Color(0xFFD98C16),
+    700: Color(0xFFB26F0E),
+    800: FLauncherColors.surface,
+    900: Color(0xFF05070B),
   });
 
   const FLauncherApp();
@@ -79,21 +80,26 @@ class FLauncherApp extends StatelessWidget
         useMaterial3: true,
         brightness: Brightness.dark,
         primarySwatch: _swatch,
-        cardColor: _swatch[300],
-        canvasColor: _swatch[300],
-        dialogBackgroundColor: _swatch[400],
-        scaffoldBackgroundColor: _swatch[400],
+        colorScheme: const ColorScheme.dark(
+          primary: FLauncherColors.amber,
+          secondary: FLauncherColors.cyan,
+          surface: FLauncherColors.card,
+        ),
+        cardColor: FLauncherColors.card,
+        canvasColor: FLauncherColors.card,
+        dialogBackgroundColor: FLauncherColors.background,
+        scaffoldBackgroundColor: FLauncherColors.background,
         textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: Colors.white)),
         appBarTheme: const AppBarTheme(elevation: 0, backgroundColor: Colors.transparent),
         typography: Typography.material2018(),
         inputDecorationTheme: InputDecorationTheme(
-          focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Colors.white)),
+          focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: FLauncherColors.amber)),
           labelStyle: Typography.material2018().white.bodyMedium,
         ),
-        textSelectionTheme: TextSelectionThemeData(
-          cursorColor: Colors.white,
-          selectionColor: _swatch[200],
-          selectionHandleColor: _swatch[200],
+        textSelectionTheme: const TextSelectionThemeData(
+          cursorColor: FLauncherColors.amber,
+          selectionColor: FLauncherColors.amber,
+          selectionHandleColor: FLauncherColors.amber,
         ),
       ),
       home: Builder(

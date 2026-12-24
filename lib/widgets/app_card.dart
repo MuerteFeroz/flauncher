@@ -18,6 +18,7 @@
 
 import 'dart:async';
 
+import 'package:flauncher/app_colors.dart';
 import 'package:flauncher/app_image_type.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
@@ -148,9 +149,16 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                  color: Colors.white.withAlpha(_animation.value.round()),
+                                  color: FLauncherColors.amber.withAlpha(_animation.value.round()),
                                   width: 3
                                 ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: FLauncherColors.amber.withAlpha((_animation.value * 0.6).round()),
+                                    blurRadius: 18,
+                                    spreadRadius: 1,
+                                  ),
+                                ],
                               ),
                             ),
                           ),

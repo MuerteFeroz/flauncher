@@ -84,7 +84,32 @@ mixin FLauncherGradients {
     ),
   );
 
+  static final classicDark = FLauncherGradient(
+    "f3b1f8a0-1a21-4a0a-9b61-3e4f6c9a2b01",
+    "Degradado oscuro clásico",
+    const LinearGradient(colors: [Color(0xFF0B0E14), Color(0xFF151922)], transform: GradientRotation(pi / 4)),
+  );
+  static final midnightBlue = FLauncherGradient(
+    "f3b1f8a0-1a21-4a0a-9b61-3e4f6c9a2b02",
+    "Azul medianoche",
+    const LinearGradient(colors: [Color(0xFF0A1024), Color(0xFF162244)], transform: GradientRotation(pi / 4)),
+  );
+  static final minimalCharcoal = FLauncherGradient(
+    "f3b1f8a0-1a21-4a0a-9b61-3e4f6c9a2b03",
+    "Carbón minimalista",
+    const LinearGradient(colors: [Color(0xFF111317), Color(0xFF1C2026)], transform: GradientRotation(pi / 4)),
+  );
+  static final darkForest = FLauncherGradient(
+    "f3b1f8a0-1a21-4a0a-9b61-3e4f6c9a2b04",
+    "Verde bosque oscuro",
+    const LinearGradient(colors: [Color(0xFF0B1612), Color(0xFF152820)], transform: GradientRotation(pi / 4)),
+  );
+
   static List<FLauncherGradient> get all => [
+        classicDark,
+        midnightBlue,
+        minimalCharcoal,
+        darkForest,
         greatWhale,
         viciousStance,
         teenNotebook,
