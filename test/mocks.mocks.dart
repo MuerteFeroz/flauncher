@@ -587,6 +587,12 @@ class MockAppsService extends _i1.Mock implements _i14.AppsService {
       ) as List<_i15.App>);
 
   @override
+  List<_i16.LauncherSection> get launcherSections => (super.noSuchMethod(
+        Invocation.getter(#launcherSections),
+        returnValue: <_i16.LauncherSection>[],
+      ) as List<_i16.LauncherSection>);
+
+  @override
   List<_i16.Category> get categories => (super.noSuchMethod(
         Invocation.getter(#categories),
         returnValue: <_i16.Category>[],
@@ -723,10 +729,10 @@ class MockAppsService extends _i1.Mock implements _i14.AppsService {
       ) as _i7.Future<void>);
 
   @override
-  _i7.Future<void> saveOrderInCategory(_i16.Category? category) =>
+  _i7.Future<void> saveApplicationOrderInCategory(_i16.Category? category) =>
       (super.noSuchMethod(
         Invocation.method(
-          #saveOrderInCategory,
+          #saveApplicationOrderInCategory,
           [category],
         ),
         returnValue: _i7.Future<void>.value(),
@@ -754,16 +760,80 @@ class MockAppsService extends _i1.Mock implements _i14.AppsService {
   @override
   _i7.Future<int> addCategory(
     String? categoryName, {
+    _i16.CategorySort? sort = _i16.CategorySort.manual,
+    _i16.CategoryType? type = _i16.CategoryType.row,
+    int? columnsCount = 6,
+    int? rowHeight = 110,
     bool? shouldNotifyListeners = true,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
           #addCategory,
           [categoryName],
-          {#shouldNotifyListeners: shouldNotifyListeners},
+          {
+            #sort: sort,
+            #type: type,
+            #columnsCount: columnsCount,
+            #rowHeight: rowHeight,
+            #shouldNotifyListeners: shouldNotifyListeners,
+          },
         ),
         returnValue: _i7.Future<int>.value(0),
       ) as _i7.Future<int>);
+
+  @override
+  _i7.Future<void> updateCategory(
+    int? categoryId,
+    String? name,
+    _i16.CategorySort? sort,
+    _i16.CategoryType? type,
+    int? columnsCount,
+    int? rowHeight, {
+    bool? shouldNotifyListeners = true,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #updateCategory,
+          [
+            categoryId,
+            name,
+            sort,
+            type,
+            columnsCount,
+            rowHeight,
+          ],
+          {#shouldNotifyListeners: shouldNotifyListeners},
+        ),
+        returnValue: _i7.Future<void>.value(),
+        returnValueForMissingStub: _i7.Future<void>.value(),
+      ) as _i7.Future<void>);
+
+  @override
+  _i7.Future<void> addSpacer(int? height) => (super.noSuchMethod(
+        Invocation.method(
+          #addSpacer,
+          [height],
+        ),
+        returnValue: _i7.Future<void>.value(),
+        returnValueForMissingStub: _i7.Future<void>.value(),
+      ) as _i7.Future<void>);
+
+  @override
+  _i7.Future<void> updateSpacerHeight(
+    _i16.LauncherSpacer? spacer,
+    int? height,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #updateSpacerHeight,
+          [
+            spacer,
+            height,
+          ],
+        ),
+        returnValue: _i7.Future<void>.value(),
+        returnValueForMissingStub: _i7.Future<void>.value(),
+      ) as _i7.Future<void>);
 
   @override
   _i7.Future<void> renameCategory(
@@ -783,24 +853,23 @@ class MockAppsService extends _i1.Mock implements _i14.AppsService {
       ) as _i7.Future<void>);
 
   @override
-  _i7.Future<void> deleteCategory(_i16.Category? category) =>
-      (super.noSuchMethod(
+  _i7.Future<void> deleteSection(int? index) => (super.noSuchMethod(
         Invocation.method(
-          #deleteCategory,
-          [category],
+          #deleteSection,
+          [index],
         ),
         returnValue: _i7.Future<void>.value(),
         returnValueForMissingStub: _i7.Future<void>.value(),
       ) as _i7.Future<void>);
 
   @override
-  _i7.Future<void> moveCategory(
+  _i7.Future<void> moveSection(
     int? oldIndex,
     int? newIndex,
   ) =>
       (super.noSuchMethod(
         Invocation.method(
-          #moveCategory,
+          #moveSection,
           [
             oldIndex,
             newIndex,
@@ -1610,6 +1679,53 @@ class MockFLauncherDatabase extends _i1.Mock implements _i5.FLauncherDatabase {
       ) as _i7.Future<void>);
 
   @override
+  _i7.Future<int> insertSpacer(_i4.Insertable<_i16.LauncherSpacer>? spacer) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #insertSpacer,
+          [spacer],
+        ),
+        returnValue: _i7.Future<int>.value(0),
+      ) as _i7.Future<int>);
+
+  @override
+  _i7.Future<int> deleteSpacer(int? spacerId) => (super.noSuchMethod(
+        Invocation.method(
+          #deleteSpacer,
+          [spacerId],
+        ),
+        returnValue: _i7.Future<int>.value(0),
+      ) as _i7.Future<int>);
+
+  @override
+  _i7.Future<int> updateSpacer(
+    int? spacerId,
+    _i4.Insertable<_i16.LauncherSpacer>? insertable,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #updateSpacer,
+          [
+            spacerId,
+            insertable,
+          ],
+        ),
+        returnValue: _i7.Future<int>.value(0),
+      ) as _i7.Future<int>);
+
+  @override
+  _i7.Future<void> updateSpacers(
+          Iterable<_i5.LauncherSpacersCompanion>? values) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #updateSpacers,
+          [values],
+        ),
+        returnValue: _i7.Future<void>.value(),
+        returnValueForMissingStub: _i7.Future<void>.value(),
+      ) as _i7.Future<void>);
+
+  @override
   _i7.Future<List<_i16.Category>> getCategories() => (super.noSuchMethod(
         Invocation.method(
           #getCategories,
@@ -1617,6 +1733,17 @@ class MockFLauncherDatabase extends _i1.Mock implements _i5.FLauncherDatabase {
         ),
         returnValue: _i7.Future<List<_i16.Category>>.value(<_i16.Category>[]),
       ) as _i7.Future<List<_i16.Category>>);
+
+  @override
+  _i7.Future<List<_i16.LauncherSpacer>> getLauncherSpacers() =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #getLauncherSpacers,
+          [],
+        ),
+        returnValue: _i7.Future<List<_i16.LauncherSpacer>>.value(
+            <_i16.LauncherSpacer>[]),
+      ) as _i7.Future<List<_i16.LauncherSpacer>>);
 
   @override
   _i7.Future<List<_i5.AppCategory>> getAppsCategories() => (super.noSuchMethod(
