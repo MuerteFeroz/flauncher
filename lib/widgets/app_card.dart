@@ -113,18 +113,7 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
                     onLongPress: () => _onLongPress(context, LogicalKeyboardKey.enter),
                     onFocusChange: (focused) {
                       if (focused) {
-                        Scrollable.ensureVisible(
-                          context,
-                          // This specific alignment value is not only
-                          // to center the focused card in the row while
-                          // scrolling, but to prevent the topmost category
-                          // title to be hidden by the content above it when
-                          // scrolling from the app bar. How it relates to this,
-                          // I don't know
-                          alignment: 0.5,
-                          curve: Curves.easeInOut,
-                          duration: Duration(milliseconds: 100)
-                        );
+                        _ensureVisibleLeftAnchored(context);
                         context.read<FocusedAppNotifier>().show(widget.application, widget.category.name);
                         context.read<SettingsService>().setLastFocusedAppPackageNameSilently(widget.application.packageName);
                       }
@@ -301,6 +290,44 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
   void _focusHighlightModeChanged(FocusHighlightMode mode)
   {
     setState(() { });
+  }
+
+  /// Igual que [Scrollable.ensureVisible], pero usando una alineación
+  /// distinta por scrollable según su eje: horizontal (la fila de
+  /// aplicaciones) ancla la tarjeta enfocada cerca del borde izquierdo
+  /// (estilo Netflix/Prime, el selector queda fijo y las tarjetas se
+  /// deslizan por debajo); vertical (la página, o la grilla cuando la
+  /// categoría usa distribución en cuadrícula) mantiene el 0.5 original,
+  /// necesario para que el título de la categoría no quede tapado al bajar
+  /// desde la barra superior.
+  ///
+  /// No se puede usar [Scrollable.ensureVisible] directamente porque solo
+  /// admite una alineación para todos los scrollables anidados, y tampoco
+  /// alcanza con buscar "el" scrollable vertical con [Scrollable.maybeOf]:
+  /// en una categoría en cuadrícula hay dos (el del propio GridView y el de
+  /// la página), y el primero que se encuentre no es necesariamente el que
+  /// hay que mover.
+  static void _ensureVisibleLeftAnchored(BuildContext context) {
+    RenderObject? targetRenderObject;
+    BuildContext current = context;
+    ScrollableState? scrollable = Scrollable.maybeOf(current);
+
+    while (scrollable != null) {
+      final bool isHorizontal = axisDirectionToAxis(scrollable.axisDirection) == Axis.horizontal;
+      final RenderObject object = current.findRenderObject()!;
+
+      scrollable.position.ensureVisible(
+        object,
+        alignment: isHorizontal ? 0.12 : 0.5,
+        curve: Curves.easeInOut,
+        duration: Duration(milliseconds: isHorizontal ? 220 : 100),
+        targetRenderObject: targetRenderObject,
+      );
+
+      targetRenderObject ??= context.findRenderObject();
+      current = scrollable.context;
+      scrollable = Scrollable.maybeOf(current);
+    }
   }
 
   bool _shouldHighlight(BuildContext context)
