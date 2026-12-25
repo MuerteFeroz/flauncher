@@ -338,7 +338,7 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
   Matrix4 _scaleTransform(BuildContext context) {
     double scale = 1.0;
     if (!_moving && _shouldHighlight(context)) {
-      scale = 1.07;
+      scale = 1.15;
     }
     return Matrix4.diagonal3Values(scale, scale, 1.0);
   }

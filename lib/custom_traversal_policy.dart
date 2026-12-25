@@ -31,6 +31,10 @@ class RowByRowTraversalPolicy extends FocusTraversalPolicy with DirectionalFocus
           wrapped.requestFocus();
           return true;
         }
+        // Fila de una sola tarjeta: no hay a dónde dar la vuelta. Antes esto
+        // caía al comportamiento por defecto de Flutter, que podía saltar a
+        // otra categoría; ahora el foco simplemente se queda donde está.
+        return true;
       }
       return super.inDirection(currentNode, direction);
     }
