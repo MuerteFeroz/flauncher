@@ -15,6 +15,16 @@
     "date": "Date",
     "dateAndTimeFormat": "Date and time format",
     "delete": "Delete",
+    "cancel": "Cancel",
+    "deleteSectionConfirmTitle": "Delete this section?",
+    "deleteSectionConfirmMessage": "\"{name}\" will be deleted and you'll lose the organization of its apps on the home screen. This can't be undone.",
+    "@deleteSectionConfirmMessage": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
     "dialogOptionBackButtonActionDoNothing": "Do nothing",
     "dialogOptionBackButtonActionShowScreensaver": "Show screensaver",
     "dialogOptionBackButtonActionShowClock": "Show clock",
@@ -90,7 +100,8 @@
             }
         }
     },
-    "textEmptyCategory": "This category is empty.",
+    "textEmptyCategory": "This section is empty",
+    "textEmptyCategoryHint": "Select to add applications",
     "time": "Time",
     "titleStatusBarSettingsPage": "Choose what to display in the status bar",
     "tvApplications": "TV applications",

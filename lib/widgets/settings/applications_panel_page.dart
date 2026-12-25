@@ -24,6 +24,7 @@ import 'package:flauncher/widgets/add_to_category_dialog.dart';
 import 'package:flauncher/widgets/application_info_panel.dart';
 import 'package:flauncher/widgets/ensure_visible.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import 'package:flauncher/l10n/generated/app_localizations.dart';
 
@@ -74,9 +75,9 @@ class _ApplicationsPanelPageState extends State<ApplicationsPanelPage> {
                   }
                 },
                 tabs: const [
-                  Focus(autofocus: true, child: Tab(icon: Icon(Icons.tv))),
-                  Tab(icon: Icon(Icons.android)),
-                  Tab(icon: Icon(Icons.visibility_off_outlined)),
+                  Focus(autofocus: true, child: Tab(icon: Icon(Symbols.tv_rounded))),
+                  Tab(icon: Icon(Symbols.android_rounded)),
+                  Tab(icon: Icon(Symbols.visibility_off_rounded)),
                 ],
               ),
             ),
@@ -165,7 +166,7 @@ class _AppListItemState extends State<_AppListItem>
               appIcon = Image(image: snapshot.data!, height: 48, width: 48);
             }
             else if (snapshot.hasError) {
-              appIcon = const Icon(Icons.warning);
+              appIcon = const Icon(Symbols.warning_rounded);
             }
             else {
               appIcon = const SizedBox(
@@ -192,7 +193,7 @@ class _AppListItemState extends State<_AppListItem>
                 ),
                 if (!widget.application.hidden) ...[
                   _SettingsIconActionButton(
-                    icon: Icons.add_box_outlined,
+                    icon: Symbols.add_box_rounded,
                     onPressed: () => showDialog<Category>(
                       context: context,
                       builder: (_) => AddToCategoryDialog(widget.application),
@@ -201,7 +202,7 @@ class _AppListItemState extends State<_AppListItem>
                   const SizedBox(width: 8),
                 ],
                 _SettingsIconActionButton(
-                  icon: Icons.info_outline,
+                  icon: Symbols.info_rounded,
                   onPressed: () => showDialog(
                     context: context,
                     builder: (context) => ApplicationInfoPanel(

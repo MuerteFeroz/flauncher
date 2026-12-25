@@ -194,6 +194,24 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get delete;
 
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @deleteSectionConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this section?'**
+  String get deleteSectionConfirmTitle;
+
+  /// No description provided for @deleteSectionConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" will be deleted and you\'ll lose the organization of its apps on the home screen. This can\'t be undone.'**
+  String deleteSectionConfirmMessage(String name);
+
   /// No description provided for @dialogOptionBackButtonActionDoNothing.
   ///
   /// In en, this message translates to:
@@ -449,8 +467,14 @@ abstract class AppLocalizations {
   /// No description provided for @textEmptyCategory.
   ///
   /// In en, this message translates to:
-  /// **'This category is empty.'**
+  /// **'This section is empty'**
   String get textEmptyCategory;
+
+  /// No description provided for @textEmptyCategoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select to add applications'**
+  String get textEmptyCategoryHint;
 
   /// No description provided for @time.
   ///

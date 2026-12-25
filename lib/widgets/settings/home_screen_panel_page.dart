@@ -20,6 +20,7 @@ import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/settings/settings_segmented_tile.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -54,7 +55,7 @@ class HomeScreenPanelPage extends StatelessWidget {
                   children: [
                     SettingsSegmentedTile(
                       autofocus: true,
-                      icon: Icons.photo_size_select_large_outlined,
+                      icon: Symbols.photo_size_select_large_rounded,
                       title: "Tamaño de tarjeta",
                       subtitle: "Alto de las tarjetas en las secciones de tipo fila",
                       options: _cardSizeLabels,
@@ -66,7 +67,7 @@ class HomeScreenPanelPage extends StatelessWidget {
                       },
                     ),
                     SettingsSegmentedTile(
-                      icon: Icons.grid_view_outlined,
+                      icon: Symbols.grid_view_rounded,
                       title: "Aplicaciones por fila",
                       subtitle: "Columnas en las secciones de tipo grilla",
                       options: _appsPerRowOptions.map((n) => "$n").toList(),
@@ -193,7 +194,7 @@ class _DarkeningSliderTileState extends State<_DarkeningSliderTile> {
                       color: accent.withOpacity(0.16),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Icon(Icons.brightness_4_outlined, color: accent, size: 20),
+                    child: Icon(Symbols.brightness_4_rounded, color: accent, size: 20),
                   ),
                   const SizedBox(width: 14),
                   Expanded(

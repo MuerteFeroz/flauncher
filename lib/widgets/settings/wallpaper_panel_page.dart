@@ -19,6 +19,7 @@
 import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/widgets/settings/gradient_panel_page.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import 'package:flauncher/l10n/generated/app_localizations.dart';
 
@@ -37,7 +38,7 @@ class WallpaperPanelPage extends StatelessWidget {
             autofocus: true,
             child: Row(
               children: [
-                Icon(Icons.gradient),
+                Icon(Symbols.gradient_rounded),
                 Container(width: 8),
                 Text(localizations.gradient, style: Theme.of(context).textTheme.bodyMedium),
               ],
@@ -47,7 +48,7 @@ class WallpaperPanelPage extends StatelessWidget {
           TextButton(
             child: Row(
               children: [
-                Icon(Icons.insert_drive_file_outlined),
+                Icon(Symbols.insert_drive_file_rounded),
                 Container(width: 8),
                 Text(localizations.picture, style: Theme.of(context).textTheme.bodyMedium),
               ],
@@ -61,7 +62,7 @@ class WallpaperPanelPage extends StatelessWidget {
                     duration: Duration(seconds: 8),
                     content: Row(
                       children: [
-                        Icon(Icons.error_outline, color: Colors.red),
+                        Icon(Symbols.error_outline_rounded, color: Colors.red),
                         SizedBox(width: 8),
                         Text(localizations.dialogTextNoFileExplorer)
                       ],

@@ -1,5 +1,6 @@
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 /// Tarjeta de Ajustes con borde/resplandor en el color de tema al enfocarla,
@@ -194,6 +195,6 @@ class SettingsNavTile extends StatelessWidget {
         subtitle: subtitle,
         autofocus: autofocus,
         onPressed: onPressed,
-        trailing: const Icon(Icons.chevron_right, color: Colors.white38, size: 20),
+        trailing: const Icon(Symbols.chevron_right_rounded, color: Colors.white38, size: 20),
       );
 }

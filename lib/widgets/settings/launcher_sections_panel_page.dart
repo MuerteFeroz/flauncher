@@ -21,6 +21,7 @@ import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/ensure_visible.dart';
 import 'package:flauncher/widgets/settings/launcher_section_panel_page.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import 'package:flauncher/l10n/generated/app_localizations.dart';
 
@@ -57,7 +58,7 @@ class LauncherSectionsPanelPage extends StatelessWidget
           ),
           SizedBox(height: 4, width: 0),
           TextButton.icon(
-            icon: Icon(Icons.add),
+            icon: Icon(Symbols.add_rounded),
             label: Text(localizations.addSection),
             onPressed: () {
               Navigator.pushNamed(context, LauncherSectionPanelPage.routeName);
@@ -102,18 +103,18 @@ class LauncherSectionsPanelPage extends StatelessWidget
                 ),
               ),
               _SectionIconActionButton(
-                icon: Icons.arrow_upward,
+                icon: Symbols.arrow_upward_rounded,
                 onPressed: index > 0 ? () => _move(context, index, index - 1) : null,
               ),
               const SizedBox(width: 8),
               _SectionIconActionButton(
-                icon: Icons.arrow_downward,
+                icon: Symbols.arrow_downward_rounded,
                 onPressed: last ? null : () => _move(context, index, index + 1),
               ),
               const SizedBox(width: 8),
               _SectionIconActionButton(
                 autofocus: autofocus,
-                icon: Icons.settings,
+                icon: Symbols.settings_rounded,
                 onPressed: () {
                   Navigator.pushNamed(context, LauncherSectionPanelPage.routeName, arguments: index);
                 },

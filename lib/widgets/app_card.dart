@@ -26,6 +26,7 @@ import 'package:flauncher/widgets/application_info_panel.dart';
 import 'package:flauncher/widgets/category_header.dart';
 import 'package:flauncher/widgets/focus_keyboard_listener.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:tuple/tuple.dart';
@@ -125,6 +126,7 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
                           duration: Duration(milliseconds: 100)
                         );
                         context.read<FocusedAppNotifier>().show(widget.application, widget.category.name);
+                        context.read<SettingsService>().setLastFocusedAppPackageNameSilently(widget.application.packageName);
                       }
                     },
 
@@ -315,16 +317,16 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
   }
 
   List<Widget> _arrows() => [
-      _arrow(Alignment.centerLeft, Icons.keyboard_arrow_left, () {
+      _arrow(Alignment.centerLeft, Symbols.keyboard_arrow_left_rounded, () {
         widget.onMove(AxisDirection.left);
       }),
-      _arrow(Alignment.topCenter, Icons.keyboard_arrow_up, () {
+      _arrow(Alignment.topCenter, Symbols.keyboard_arrow_up_rounded, () {
         widget.onMove(AxisDirection.up);
       }),
-      _arrow(Alignment.bottomCenter, Icons.keyboard_arrow_down, () {
+      _arrow(Alignment.bottomCenter, Symbols.keyboard_arrow_down_rounded, () {
         widget.onMove(AxisDirection.down);
       }),
-      _arrow(Alignment.centerRight, Icons.keyboard_arrow_right, () {
+      _arrow(Alignment.centerRight, Symbols.keyboard_arrow_right_rounded, () {
         widget.onMove(AxisDirection.right);
       })
   ];

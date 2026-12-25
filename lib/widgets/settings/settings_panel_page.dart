@@ -27,6 +27,7 @@ import 'package:flauncher/widgets/settings/remote_control_panel_page.dart';
 import 'package:flauncher/widgets/settings/settings_section_header.dart';
 import 'package:flauncher/widgets/settings/status_bar_panel_page.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:flauncher/l10n/generated/app_localizations.dart';
@@ -56,51 +57,51 @@ class SettingsPanelPage extends StatelessWidget {
                   alignment: 0.5,
                   child: SettingsNavTile(
                     autofocus: true,
-                    icon: Icons.apps,
+                    icon: Symbols.apps_rounded,
                     title: localizations.applications,
                     subtitle: "Mostrar, ocultar y organizar las apps instaladas",
                     onPressed: () => Navigator.of(context).pushNamed(ApplicationsPanelPage.routeName),
                   ),
                 ),
                 SettingsNavTile(
-                  icon: Icons.category,
+                  icon: Symbols.category_rounded,
                   title: localizations.launcherSections,
                   subtitle: "Crear y editar las secciones de la pantalla principal",
                   onPressed: () => Navigator.of(context).pushNamed(LauncherSectionsPanelPage.routeName),
                 ),
                 SettingsNavTile(
-                  icon: Icons.palette_outlined,
+                  icon: Symbols.palette_rounded,
                   title: "Apariencia",
                   subtitle: "Temas, colores y estilo visual",
                   onPressed: () => Navigator.of(context).pushNamed(AppearancePanelPage.routeName),
                 ),
                 SettingsNavTile(
-                  icon: Icons.tips_and_updates,
+                  icon: Symbols.tips_and_updates_rounded,
                   title: localizations.statusBar,
                   subtitle: "Reloj, fecha y comportamiento de la barra superior",
                   onPressed: () => Navigator.of(context).pushNamed(StatusBarPanelPage.routeName),
                 ),
                 SettingsNavTile(
-                  icon: Icons.dashboard_customize_outlined,
+                  icon: Symbols.dashboard_customize_rounded,
                   title: "Pantalla de inicio",
                   subtitle: "Tamaño de tarjetas, apps por fila y oscurecimiento",
                   onPressed: () => Navigator.of(context).pushNamed(HomeScreenPanelPage.routeName),
                 ),
                 const SettingsSectionHeader("Sistema y preferencias"),
                 SettingsNavTile(
-                  icon: Icons.videogame_asset_outlined,
+                  icon: Symbols.videogame_asset_rounded,
                   title: "Mando y navegación",
                   subtitle: "Resaltado de foco, sonidos y botón 'Atrás'",
                   onPressed: () => Navigator.of(context).pushNamed(RemoteControlPanelPage.routeName),
                 ),
                 SettingsNavTile(
-                  icon: Icons.settings_outlined,
+                  icon: Symbols.settings_rounded,
                   title: localizations.systemSettings,
                   subtitle: "Abrir los ajustes de Android TV",
                   onPressed: () => context.read<AppsService>().openSettings(),
                 ),
                 SettingsNavTile(
-                  icon: Icons.info_outline,
+                  icon: Symbols.info_rounded,
                   title: localizations.aboutFlauncher,
                   subtitle: "Versión y licencia de la aplicación",
                   onPressed: () => showDialog(

@@ -20,6 +20,7 @@ import 'package:flauncher/database.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/widgets/right_panel_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import 'package:flauncher/l10n/generated/app_localizations.dart';
 
@@ -51,7 +52,7 @@ class ApplicationInfoPanel extends StatelessWidget
                 if (applicationIcon != null)
                   Image(image: applicationIcon!, width: 50)
                 else
-                  const Icon(Icons.image_not_supported_outlined),
+                  const Icon(Symbols.image_not_supported_rounded),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
@@ -82,7 +83,7 @@ class ApplicationInfoPanel extends StatelessWidget
                    TextButton(
                      child: Row(
                        children: [
-                         const Icon(Icons.open_in_new),
+                         const Icon(Symbols.open_in_new_rounded),
                          Container(width: 8),
                          Text(localizations.open, style: Theme.of(context).textTheme.bodyMedium),
                        ],
@@ -96,7 +97,7 @@ class ApplicationInfoPanel extends StatelessWidget
                      TextButton(
                        child: Row(
                          children: [
-                           const Icon(Icons.open_with),
+                           const Icon(Symbols.open_with_rounded),
                            Container(width: 8),
                            Text(localizations.reorder, style: Theme.of(context).textTheme.bodyMedium),
                          ],
@@ -106,7 +107,7 @@ class ApplicationInfoPanel extends StatelessWidget
                    TextButton(
                      child: Row(
                        children: [
-                         Icon(application.hidden ? Icons.visibility : Icons.visibility_off_outlined),
+                         Icon(application.hidden ? Symbols.visibility_rounded : Symbols.visibility_off_rounded),
                          Container(width: 8),
                          Text(application.hidden ? localizations.show : localizations.hide, style: Theme.of(context).textTheme.bodyMedium),
                        ],
@@ -124,7 +125,7 @@ class ApplicationInfoPanel extends StatelessWidget
                      TextButton(
                        child: Row(
                          children: [
-                           const Icon(Icons.delete_sweep_outlined),
+                           const Icon(Symbols.delete_sweep_rounded),
                            Container(width: 8),
                            Flexible(
                              child: Text(
@@ -145,7 +146,7 @@ class ApplicationInfoPanel extends StatelessWidget
                    TextButton(
                      child: Row(
                        children: [
-                         const Icon(Icons.info_outlined),
+                         const Icon(Symbols.info_rounded),
                          Container(width: 8),
                          Text(localizations.appInfo, style: Theme.of(context).textTheme.bodyMedium),
                        ],
@@ -155,7 +156,7 @@ class ApplicationInfoPanel extends StatelessWidget
                    TextButton(
                      child: Row(
                        children: [
-                         const Icon(Icons.delete_outlined),
+                         const Icon(Symbols.delete_rounded),
                          Container(width: 8),
                          Text(localizations.uninstall, style: Theme.of(context).textTheme.bodyMedium),
                        ],

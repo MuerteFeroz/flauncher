@@ -21,6 +21,7 @@ import 'package:flauncher/widgets/settings/highlight_color_dialog.dart';
 import 'package:flauncher/widgets/settings/settings_card_tile.dart';
 import 'package:flauncher/widgets/settings/wallpaper_panel_page.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import 'package:flauncher/l10n/generated/app_localizations.dart';
 
@@ -45,13 +46,13 @@ class AppearancePanelPage extends StatelessWidget {
                 children: [
                   SettingsNavTile(
                     autofocus: true,
-                    icon: Icons.wallpaper_outlined,
+                    icon: Symbols.wallpaper_rounded,
                     title: localizations.wallpaper,
                     subtitle: "Elegir el fondo de pantalla del launcher",
                     onPressed: () => Navigator.of(context).pushNamed(WallpaperPanelPage.routeName),
                   ),
                   SettingsNavTile(
-                    icon: Icons.palette_outlined,
+                    icon: Symbols.palette_rounded,
                     title: "Tema de color",
                     subtitle: "Color de resaltado y de las secciones por defecto",
                     onPressed: () async => await showDialog<void>(
@@ -60,7 +61,7 @@ class AppearancePanelPage extends StatelessWidget {
                     ),
                   ),
                   SettingsSwitchTile(
-                    icon: Icons.abc,
+                    icon: Symbols.abc_rounded,
                     title: localizations.showCategoryTitles,
                     subtitle: "Mostrar el nombre de cada sección en la pantalla principal",
                     value: settingsService.showCategoryTitles,

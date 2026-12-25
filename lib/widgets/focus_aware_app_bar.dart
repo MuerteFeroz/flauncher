@@ -1,5 +1,6 @@
 import 'package:flauncher/widgets/settings/settings_panel.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/settings_service.dart';
@@ -54,7 +55,7 @@ class _FocusAwareAppBarState extends State<FocusAwareAppBar>
             padding: const EdgeInsets.all(2),
             constraints: const BoxConstraints(),
             splashRadius: 20,
-            icon: const Icon(Icons.settings_outlined,
+            icon: const Icon(Symbols.settings_rounded,
               shadows: [
                 Shadow(color: Colors.black54, blurRadius: 8, offset: Offset(0, 2))
               ],

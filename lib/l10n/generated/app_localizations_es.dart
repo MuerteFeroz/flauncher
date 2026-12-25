@@ -57,6 +57,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get delete => 'Eliminar';
 
   @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get deleteSectionConfirmTitle => '¿Eliminar esta sección?';
+
+  @override
+  String deleteSectionConfirmMessage(String name) {
+    return 'Se eliminará \"$name\" y perderás la organización de sus aplicaciones en la pantalla principal. Esta acción no se puede deshacer.';
+  }
+
+  @override
   String get dialogOptionBackButtonActionDoNothing => 'Nada';
 
   @override
@@ -198,7 +209,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get textEmptyCategory => 'Esta categoría está vacía.';
+  String get textEmptyCategory => 'Esta sección está vacía';
+
+  @override
+  String get textEmptyCategoryHint => 'Selecciona para agregar aplicaciones';
 
   @override
   String get time => 'Hora';

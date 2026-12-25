@@ -17,6 +17,7 @@
  */
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import 'package:tuple/tuple.dart';
 import 'package:flauncher/l10n/generated/app_localizations.dart';
@@ -43,7 +44,7 @@ class StatusBarPanelPage extends StatelessWidget {
                 children: [
                   SettingsSwitchTile(
                     autofocus: true,
-                    icon: Icons.visibility_off_outlined,
+                    icon: Symbols.visibility_off_rounded,
                     title: localizations.autoHideAppBar,
                     subtitle: "Ocultar la barra superior cuando no se usa",
                     value: settingsService.autoHideAppBarEnabled,
@@ -63,21 +64,21 @@ class StatusBarPanelPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   SettingsSwitchTile(
-                    icon: Icons.calendar_today_outlined,
+                    icon: Symbols.calendar_today_rounded,
                     title: localizations.date,
                     subtitle: "Mostrar la fecha en la barra superior",
                     value: settingsService.showDateInStatusBar,
                     onChanged: (value) => settingsService.setShowDateInStatusBar(value),
                   ),
                   SettingsSwitchTile(
-                    icon: Icons.watch_later_outlined,
+                    icon: Symbols.watch_later_rounded,
                     title: localizations.time,
                     subtitle: "Mostrar la hora en la barra superior",
                     value: settingsService.showTimeInStatusBar,
                     onChanged: (value) => settingsService.setShowTimeInStatusBar(value),
                   ),
                   SettingsNavTile(
-                    icon: Icons.date_range,
+                    icon: Symbols.date_range_rounded,
                     title: localizations.dateAndTimeFormat,
                     subtitle: "Formato de la fecha y la hora mostradas",
                     onPressed: () async => await _dateTimeFormatDialog(context),

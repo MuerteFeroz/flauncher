@@ -20,6 +20,7 @@ import 'package:flauncher/app_colors.dart';
 import 'package:flauncher/custom_traversal_policy.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -238,9 +239,9 @@ class _ColorSwatchState extends State<_ColorSwatch> {
               : null,
         ),
         child: widget.color == null
-            ? const Icon(Icons.auto_awesome, size: 16, color: Colors.black)
+            ? const Icon(Symbols.auto_awesome_rounded, size: 16, color: Colors.black)
             : widget.selected
-                ? const Icon(Icons.check, size: 18, color: Colors.white)
+                ? const Icon(Symbols.check_rounded, size: 18, color: Colors.white)
                 : null,
       ),
     );

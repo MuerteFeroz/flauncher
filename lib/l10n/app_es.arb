@@ -15,6 +15,16 @@
     "date": "Fecha",
     "dateAndTimeFormat": "Formato de fecha y hora",
     "delete": "Eliminar",
+    "cancel": "Cancelar",
+    "deleteSectionConfirmTitle": "¿Eliminar esta sección?",
+    "deleteSectionConfirmMessage": "Se eliminará \"{name}\" y perderás la organización de sus aplicaciones en la pantalla principal. Esta acción no se puede deshacer.",
+    "@deleteSectionConfirmMessage": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
     "dialogOptionBackButtonActionDoNothing": "Nada",
     "dialogOptionBackButtonActionShowScreensaver": "Mostrar salvapantallas",
     "dialogOptionBackButtonActionShowClock": "Mostrar reloj",
@@ -90,7 +100,8 @@
             }
         }
     },
-    "textEmptyCategory": "Esta categoría está vacía.",
+    "textEmptyCategory": "Esta sección está vacía",
+    "textEmptyCategoryHint": "Selecciona para agregar aplicaciones",
     "time": "Hora",
     "titleStatusBarSettingsPage": "Elija la información a mostrar en la barra de estado",
     "tvApplications": "Aplicaciones del televisor",

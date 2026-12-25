@@ -22,7 +22,9 @@ import 'package:flauncher/app_colors.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/category_header.dart';
+import 'package:flauncher/widgets/confirm_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:flauncher/l10n/generated/app_localizations.dart';
@@ -181,27 +183,22 @@ class LauncherSectionPanelPage extends StatelessWidget
                         _listTile(
                             context,
                             Text(localizations.type),
-                            Padding(
-                              padding: EdgeInsets.only(top: 4),
-                              child: DropdownButton<LauncherSectionType>(
-                                autofocus: true,
-                                value: sectionType,
-                                onChanged: (value) {
-                                  state.setSectionType(value!);
-                                },
-                                isDense: true,
-                                isExpanded: true,
-                                items: [
-                                  DropdownMenuItem(
-                                    value: LauncherSectionType.Category,
-                                    child: Text(localizations.category, style: Theme.of(context).textTheme.bodySmall)
-                                  ),
-                                  DropdownMenuItem(
-                                    value: LauncherSectionType.Spacer,
-                                    child: Text(localizations.spacer, style: Theme.of(context).textTheme.bodySmall)
-                                  )
-                                ]
-                              )
+                            _proDropdown<LauncherSectionType>(
+                              autofocus: true,
+                              value: sectionType,
+                              onChanged: (value) {
+                                state.setSectionType(value!);
+                              },
+                              items: [
+                                DropdownMenuItem(
+                                  value: LauncherSectionType.Category,
+                                  child: Text(localizations.category, style: Theme.of(context).textTheme.bodySmall)
+                                ),
+                                DropdownMenuItem(
+                                  value: LauncherSectionType.Spacer,
+                                  child: Text(localizations.spacer, style: Theme.of(context).textTheme.bodySmall)
+                                )
+                              ]
                             )
                         ),
 
@@ -225,13 +222,10 @@ class LauncherSectionPanelPage extends StatelessWidget
 
                   return Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.greenAccent[700],
-                        foregroundColor: Colors.white
-                      ),
-                      child: Text(localizations.save),
-                      onPressed: onSavePressed
+                    child: _ProActionButton(
+                      label: localizations.save,
+                      color: Colors.greenAccent[700]!,
+                      onPressed: onSavePressed,
                     )
                   );
                 }
@@ -240,13 +234,21 @@ class LauncherSectionPanelPage extends StatelessWidget
               if (!creating)
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16),
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red[400],
-                      foregroundColor: Colors.white
-                    ),
-                    child: Text(localizations.delete),
+                  child: _ProActionButton(
+                    label: localizations.delete,
+                    color: Colors.red[400]!,
                     onPressed: () async {
+                      final String sectionName =
+                          launcherSection is Category ? launcherSection.name : localizations.spacer;
+                      final bool confirmed = await showConfirmDialog(
+                        context,
+                        title: localizations.deleteSectionConfirmTitle,
+                        message: localizations.deleteSectionConfirmMessage(sectionName),
+                      );
+                      if (!confirmed) {
+                        return;
+                      }
+
                       state.setDeleted();
                       await context.read<AppsService>().deleteSection(sectionIndex!);
                       Navigator.of(context).pop();
@@ -401,109 +403,89 @@ class _CategorySettingsState extends State<_CategorySettings>
         _listTile(
           context,
           Text(localizations.sort),
-          Padding(
-            padding: EdgeInsets.only(top: 4),
-            child: DropdownButton<CategorySort>(
-              isDense: true,
-              isExpanded: true,
-              value: _categorySort,
-              onChanged: (value) {
-                setState(() {
-                  _categorySort = value!;
-                });
-                _notifyChange();
-              },
-              items: [
-                DropdownMenuItem(
-                  value: CategorySort.alphabetical,
-                  child: Text(localizations.alphabetical, style: Theme.of(context).textTheme.bodySmall),
-                ),
-                DropdownMenuItem(
-                  value: CategorySort.manual,
-                  child: Text(localizations.manual, style: Theme.of(context).textTheme.bodySmall),
-                )
-              ]
-            )
+          _proDropdown<CategorySort>(
+            value: _categorySort,
+            onChanged: (value) {
+              setState(() {
+                _categorySort = value!;
+              });
+              _notifyChange();
+            },
+            items: [
+              DropdownMenuItem(
+                value: CategorySort.alphabetical,
+                child: Text(localizations.alphabetical, style: Theme.of(context).textTheme.bodySmall),
+              ),
+              DropdownMenuItem(
+                value: CategorySort.manual,
+                child: Text(localizations.manual, style: Theme.of(context).textTheme.bodySmall),
+              )
+            ]
           )
         ),
         _listTile(
           context,
           Text(localizations.layout),
-          Padding(
-            padding: EdgeInsets.only(top: 4),
-            child: DropdownButton<CategoryType>(
-              value: _categoryType,
-              onChanged: (value) {
-                setState(() {
-                  _categoryType = value!;
-                });
-                _notifyChange();
-              },
-              isDense: true,
-              isExpanded: true,
-              items: [
-                DropdownMenuItem(
-                  value: CategoryType.row,
-                  child: Text(localizations.row, style: Theme.of(context).textTheme.bodySmall)
-                ),
-                DropdownMenuItem(
-                  value: CategoryType.grid,
-                  child: Text(localizations.grid, style: Theme.of(context).textTheme.bodySmall)
-                )
-              ]
-            )
+          _proDropdown<CategoryType>(
+            value: _categoryType,
+            onChanged: (value) {
+              setState(() {
+                _categoryType = value!;
+              });
+              _notifyChange();
+            },
+            items: [
+              DropdownMenuItem(
+                value: CategoryType.row,
+                child: Text(localizations.row, style: Theme.of(context).textTheme.bodySmall)
+              ),
+              DropdownMenuItem(
+                value: CategoryType.grid,
+                child: Text(localizations.grid, style: Theme.of(context).textTheme.bodySmall)
+              )
+            ]
           )
         ),
         if (_categoryType == CategoryType.grid)
           _listTile(
             context,
             Text(localizations.columnCount),
-            Padding(
-              padding: EdgeInsets.only(top: 4),
-              child: DropdownButton<int>(
-                value: _columnsCount,
-                isDense: true,
-                isExpanded: true,
-                items: [for (int i = 5; i <= 10; i++) i]
-                    .map(
-                      (value) => DropdownMenuItem(
-                    value: value,
-                    child: Text(value.toString(), style: Theme.of(context).textTheme.bodySmall),
-                  ),
-                ).toList(),
-                onChanged: (value) {
-                  setState(() {
-                    _columnsCount = value!;
-                  });
-                  _notifyChange();
-                }
-              )
+            _proDropdown<int>(
+              value: _columnsCount,
+              items: [for (int i = 5; i <= 10; i++) i]
+                  .map(
+                    (value) => DropdownMenuItem(
+                  value: value,
+                  child: Text(value.toString(), style: Theme.of(context).textTheme.bodySmall),
+                ),
+              ).toList(),
+              onChanged: (value) {
+                setState(() {
+                  _columnsCount = value!;
+                });
+                _notifyChange();
+              }
             )
           ),
         if (_categoryType == CategoryType.row)
           _listTile(
             context,
             Text(localizations.rowHeight),
-            Padding(
-              padding: EdgeInsets.only(top: 4),
-              child: DropdownButton<int>(
-                value: _rowHeight,
-                isDense: true,
-                isExpanded: true,
-                items: [for (int i = 80; i <= 150; i += 10) i]
-                    .map(
-                      (value) => DropdownMenuItem(
-                    value: value,
-                    child: Text(value.toString(), style: Theme.of(context).textTheme.bodySmall),
-                  ),
-                ).toList(),
-                onChanged: (value) {
-                  setState(() {
-                    _rowHeight = value!;
-                  });
-                  _notifyChange();
-                }
-              )
+            _proDropdown<int>(
+              value: _rowHeight,
+              items: [for (int i = 80; i <= 150; i += 10) i]
+                  .map(
+                    (value) => DropdownMenuItem(
+                  value: value,
+                  child: Text(value.toString(), style: Theme.of(context).textTheme.bodySmall),
+                ),
+              ).toList(),
+              onChanged: (value) {
+                setState(() {
+                  _rowHeight = value!;
+                });
+                _notifyChange();
+              }
             )
           )
       ]
@@ -720,8 +702,150 @@ class _LauncherSpacerSettingsState extends State<_LauncherSpacerSettings>
   }
 }
 
+/// Dropdown con el mismo estilo "pro" (fondo propio, borde sutil, flecha
+/// a juego) que el resto del formulario, en vez del `DropdownButton` plano
+/// de Material que antes solo mostraba texto y una flechita diminuta.
+Widget _proDropdown<T>({
+  required T value,
+  required List<DropdownMenuItem<T>> items,
+  required ValueChanged<T?> onChanged,
+  bool autofocus = false,
+}) =>
+    _ProDropdown<T>(value: value, items: items, onChanged: onChanged, autofocus: autofocus);
+
+class _ProDropdown<T> extends StatefulWidget {
+  final T value;
+  final List<DropdownMenuItem<T>> items;
+  final ValueChanged<T?> onChanged;
+  final bool autofocus;
+
+  const _ProDropdown({
+    required this.value,
+    required this.items,
+    required this.onChanged,
+    required this.autofocus,
+  });
+
+  @override
+  State<_ProDropdown<T>> createState() => _ProDropdownState<T>();
+}
+
+class _ProDropdownState<T> extends State<_ProDropdown<T>> {
+  // El propio FocusNode se mantiene estable entre reconstrucciones: al
+  // elegir un valor, la ruta modal del menú se cierra y Flutter puede
+  // devolver el foco a cualquier otro sitio (por ejemplo, a las apps de
+  // fondo) si no se lo pedimos explícitamente de vuelta a este control.
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1C212B),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.white.withOpacity(0.08)),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<T>(
+          value: widget.value,
+          isDense: true,
+          isExpanded: true,
+          autofocus: widget.autofocus,
+          focusNode: _focusNode,
+          icon: Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: Icon(Symbols.expand_more_rounded, size: 20, color: Colors.white.withOpacity(0.6)),
+          ),
+          dropdownColor: const Color(0xFF1C212B),
+          borderRadius: BorderRadius.circular(10),
+          items: widget.items,
+          onChanged: (value) {
+            widget.onChanged(value);
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (_focusNode.canRequestFocus) {
+                _focusNode.requestFocus();
+              }
+            });
+          },
+        ),
+      ),
+    );
+  }
+}
+
 Widget _listTile(BuildContext context, Widget title, Widget subtitle, {Widget? trailing}) =>
     _FormCardTile(title: title, subtitle: subtitle, trailing: trailing);
+
+/// Botón de acción con estilo "pro": el `ElevatedButton` de Material por
+/// defecto apenas mostraba el foco del mando sobre un fondo de color. Este
+/// widget dibuja un anillo y un resplandor bien visibles al enfocarse, y
+/// atenúa fondo/texto cuando `onPressed` es nulo (acción deshabilitada).
+class _ProActionButton extends StatefulWidget {
+  final String label;
+  final Color color;
+  final VoidCallback? onPressed;
+  final bool autofocus;
+
+  const _ProActionButton({
+    required this.label,
+    required this.color,
+    required this.onPressed,
+    this.autofocus = false,
+  });
+
+  @override
+  State<_ProActionButton> createState() => _ProActionButtonState();
+}
+
+class _ProActionButtonState extends State<_ProActionButton> {
+  bool _hasFocus = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool enabled = widget.onPressed != null;
+    final Color background = enabled ? widget.color : Colors.white.withOpacity(0.08);
+    final Color textColor = enabled ? Colors.white : Colors.white.withOpacity(0.35);
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        autofocus: widget.autofocus,
+        canRequestFocus: enabled,
+        onFocusChange: (hasFocus) => setState(() => _hasFocus = hasFocus),
+        onTap: widget.onPressed,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: _hasFocus ? Colors.white : Colors.transparent,
+              width: 2,
+            ),
+            boxShadow: _hasFocus
+                ? [BoxShadow(color: widget.color.withOpacity(0.55), blurRadius: 18, spreadRadius: 1)]
+                : [],
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            widget.label,
+            style: TextStyle(color: textColor, fontWeight: FontWeight.bold, fontSize: 15),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// Tarjeta de un campo del formulario de Secciones, con el mismo estilo
 /// "pro" que el resto de Ajustes: se resalta con el color de tema apenas
@@ -830,8 +954,8 @@ class _ColorSwatchButtonState extends State<_ColorSwatchButton> {
               : null,
         ),
         child: widget.color == null
-            ? Icon(Icons.auto_awesome, size: 16, color: Colors.white.withOpacity(0.85))
-            : (widget.selected ? const Icon(Icons.check, size: 18, color: Colors.white) : null),
+            ? Icon(Symbols.auto_awesome_rounded, size: 16, color: Colors.white.withOpacity(0.85))
+            : (widget.selected ? const Icon(Symbols.check_rounded, size: 18, color: Colors.white) : null),
       ),
     );
   }

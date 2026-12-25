@@ -39,6 +39,7 @@ const _timeFormat = "time_format";
 const _cardSizeRowHeightKey = "card_size_row_height";
 const _appsPerRowKey = "apps_per_row";
 const _backgroundDarkeningKey = "background_darkening";
+const _lastFocusedAppPackageNameKey = "last_focused_app_package_name";
 
 class SettingsService extends ChangeNotifier {
   static final defaultDateFormat = "EEEE d";
@@ -83,6 +84,11 @@ class SettingsService extends ChangeNotifier {
   /// Oscurecimiento adicional sobre el fondo/fondo de pantalla, de 0 a 100.
   int get backgroundDarkening => _sharedPreferences.getInt(_backgroundDarkeningKey) ?? 0;
 
+  /// Paquete de la última app que tuvo el foco en la pantalla principal, para
+  /// devolver el foco ahí si el proceso se recrea (por ejemplo, el sistema
+  /// descarta el launcher en segundo plano mientras se usa otra app).
+  String? get lastFocusedAppPackageName => _sharedPreferences.getString(_lastFocusedAppPackageNameKey);
+
   SettingsService(
     this._sharedPreferences
   );
@@ -108,6 +114,12 @@ class SettingsService extends ChangeNotifier {
   Future<void> setAppKeyClickEnabled(bool value) async {
     return set(_appKeyClickEnabledKey, value);
   }
+
+  /// Se guarda en cada cambio de foco en la pantalla principal: no notifica
+  /// a los listeners para no disparar un rebuild de toda la UI que escucha
+  /// SettingsService por cada tarjeta que el usuario recorre con el mando.
+  Future<void> setLastFocusedAppPackageNameSilently(String packageName) =>
+      _sharedPreferences.setString(_lastFocusedAppPackageNameKey, packageName);
 
   Future<void> setAutoHideAppBarEnabled(bool value) async {
     return set(_autoHideAppBar, value);

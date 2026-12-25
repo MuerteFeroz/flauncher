@@ -75,7 +75,7 @@ class FLauncher extends StatelessWidget {
                         children: [
                           FeaturedBanner(appsService: appsService),
                           TvChannelsSection(appsService: appsService),
-                          _sections(appsService.launcherSections),
+                          _sections(context, appsService.launcherSections),
                         ],
                       ),
                     );
@@ -92,37 +92,57 @@ class FLauncher extends StatelessWidget {
     )
   );
 
-  Widget _sections(List<LauncherSection> sections) => Column(
-    children: sections.map((section) {
-      final Key sectionKey = Key(section.id.toString());
-      final Widget categoryWidget;
+  Widget _sections(BuildContext context, List<LauncherSection> sections) {
+    // Paquete de la app que debería recuperar el foco: la última enfocada
+    // antes de salir del launcher, si todavía existe entre las apps
+    // visibles. Si no, ninguna sección fuerza el foco salvo la primera
+    // (comportamiento de siempre).
+    final String? lastFocused = context.read<SettingsService>().lastFocusedAppPackageName;
+    final bool lastFocusedStillExists = lastFocused != null &&
+        sections.any((s) => s is Category && s.applications.any((a) => a.packageName == lastFocused));
+    final String? autofocusPackageName = lastFocusedStillExists ? lastFocused : null;
 
-      if (section is LauncherSpacer) {
-        return SizedBox(key: sectionKey, height: section.height.toDouble());
-      }
+    bool firstCategorySeen = false;
 
-      Category category = section as Category;
-      switch (category.type) {
-        case CategoryType.row:
-          categoryWidget = CategoryRow(
-              key: sectionKey,
-              category: category,
-              applications: category.applications
-          );
-        case CategoryType.grid:
-          categoryWidget = AppsGrid(
-              key: sectionKey,
-              category: category,
-              applications: category.applications
-          );
-      }
+    return Column(
+      children: sections.map((section) {
+        final Key sectionKey = Key(section.id.toString());
+        final Widget categoryWidget;
 
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: categoryWidget
-      );
-    }).toList(),
-  );
+        if (section is LauncherSpacer) {
+          return SizedBox(key: sectionKey, height: section.height.toDouble());
+        }
+
+        Category category = section as Category;
+        final bool isFirstSection = !firstCategorySeen;
+        firstCategorySeen = true;
+
+        switch (category.type) {
+          case CategoryType.row:
+            categoryWidget = CategoryRow(
+                key: sectionKey,
+                category: category,
+                applications: category.applications,
+                autofocusPackageName: autofocusPackageName,
+                isFirstSection: isFirstSection
+            );
+          case CategoryType.grid:
+            categoryWidget = AppsGrid(
+                key: sectionKey,
+                category: category,
+                applications: category.applications,
+                autofocusPackageName: autofocusPackageName,
+                isFirstSection: isFirstSection
+            );
+        }
+
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: categoryWidget
+        );
+      }).toList(),
+    );
+  }
 
   Widget _wallpaper(BuildContext context, WallpaperService wallpaperService) {
     if (wallpaperService.wallpaper != null) {

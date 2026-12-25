@@ -20,6 +20,7 @@ import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/settings/back_button_actions.dart';
 import 'package:flauncher/widgets/settings/settings_card_tile.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import 'package:flauncher/l10n/generated/app_localizations.dart';
 
@@ -44,21 +45,21 @@ class RemoteControlPanelPage extends StatelessWidget {
                 children: [
                   SettingsSwitchTile(
                     autofocus: true,
-                    icon: Icons.filter_center_focus,
+                    icon: Symbols.filter_center_focus_rounded,
                     title: localizations.appCardHighlightAnimation,
                     subtitle: "Resaltar la app enfocada con el mando",
                     value: settingsService.appHighlightAnimationEnabled,
                     onChanged: (value) => settingsService.setAppHighlightAnimationEnabled(value),
                   ),
                   SettingsSwitchTile(
-                    icon: Icons.notifications_active,
+                    icon: Symbols.notifications_active_rounded,
                     title: localizations.appKeyClick,
                     subtitle: "Sonido al navegar entre apps",
                     value: settingsService.appKeyClickEnabled,
                     onChanged: (value) => settingsService.setAppKeyClickEnabled(value),
                   ),
                   SettingsNavTile(
-                    icon: Icons.arrow_back,
+                    icon: Symbols.arrow_back_rounded,
                     title: localizations.backButtonAction,
                     subtitle: "Qué hace el botón 'Atrás' del mando en el inicio",
                     onPressed: () async => await _backButtonActionDialog(context),

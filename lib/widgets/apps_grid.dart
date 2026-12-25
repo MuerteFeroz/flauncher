@@ -33,15 +33,22 @@ class AppsGrid extends StatelessWidget
 {
   final Category category;
   final List<App> applications;
+  final String? autofocusPackageName;
+  final bool isFirstSection;
 
   AppsGrid({
     Key? key,
     required this.category,
     required this.applications,
+    this.autofocusPackageName,
+    this.isFirstSection = false,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    final bool hasAutofocusTarget =
+        autofocusPackageName != null && applications.any((a) => a.packageName == autofocusPackageName);
+
     Widget categoryContent;
     if (applications.isEmpty) {
       categoryContent = categoryContainerEmptyState(context);
@@ -59,7 +66,9 @@ class AppsGrid extends StatelessWidget
               key: Key(applications[index].packageName),
               category: category,
               application: applications[index],
-              autofocus: index == 0,
+              autofocus: hasAutofocusTarget
+                  ? applications[index].packageName == autofocusPackageName
+                  : (isFirstSection && index == 0),
               onMove: (direction) => _onMove(context, direction, index),
               onMoveEnd: () => _saveOrder(context)
           )

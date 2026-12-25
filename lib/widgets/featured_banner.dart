@@ -6,6 +6,7 @@ import 'package:flauncher/providers/focused_app_notifier.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/focus_keyboard_listener.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -296,7 +297,7 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.play_arrow_rounded, color: Color.lerp(Colors.black, highlightColor, 0.65), size: 18),
+                                  Icon(Symbols.play_arrow_rounded, color: Color.lerp(Colors.black, highlightColor, 0.65), size: 18),
                                   const SizedBox(width: 6),
                                   Text(
                                     "Abrir",

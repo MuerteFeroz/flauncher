@@ -1,5 +1,6 @@
 import 'package:flauncher/providers/network_service.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 class NetworkWidget extends StatelessWidget
@@ -18,45 +19,45 @@ class NetworkWidget extends StatelessWidget
             switch (networkService.cellularNetworkType)
             {
               case CellularNetworkType.Cdma || CellularNetworkType.Gsm || CellularNetworkType.Gprs:
-                iconData = Icons.g_mobiledata;
+                iconData = Symbols.g_mobiledata_rounded;
 
-              case CellularNetworkType.Edge: iconData = Icons.e_mobiledata;
+              case CellularNetworkType.Edge: iconData = Symbols.e_mobiledata_rounded;
 
               case CellularNetworkType.Hspa || CellularNetworkType.Hsdpa || CellularNetworkType.Hsupa:
-                iconData = Icons.h_mobiledata;
+                iconData = Symbols.h_mobiledata_rounded;
 
-              case CellularNetworkType.Hspap: iconData = Icons.h_plus_mobiledata;
+              case CellularNetworkType.Hspap: iconData = Symbols.h_plus_mobiledata_rounded;
 
               case CellularNetworkType.Umts || CellularNetworkType.TdScdma:
-                iconData = Icons.three_g_mobiledata; break;
+                iconData = Symbols.three_g_mobiledata_rounded; break;
 
-              case CellularNetworkType.Lte: iconData = Icons.four_g_mobiledata_outlined; break;
-              case CellularNetworkType.Nr: iconData = Icons.five_g;
+              case CellularNetworkType.Lte: iconData = Symbols.four_g_mobiledata_rounded; break;
+              case CellularNetworkType.Nr: iconData = Symbols.five_g_rounded;
 
-              default: iconData = Icons.question_mark; break;
+              default: iconData = Symbols.question_mark_rounded; break;
             }
             break;
           case NetworkType.Wifi:
             int signalLevel = networkService.wirelessNetworkSignalLevel;
             if (signalLevel == 0) {
-              iconData = Icons.signal_wifi_0_bar;
+              iconData = Symbols.signal_wifi_0_bar_rounded;
             }
             else if (signalLevel == 1) {
-              iconData = Icons.network_wifi_1_bar;
+              iconData = Symbols.network_wifi_1_bar_rounded;
             }
             else if (signalLevel == 2) {
-              iconData = Icons.network_wifi_2_bar;
+              iconData = Symbols.network_wifi_2_bar_rounded;
             }
             else if (signalLevel == 3) {
-              iconData = Icons.network_wifi_3_bar;
+              iconData = Symbols.network_wifi_3_bar_rounded;
             }
             else {
-              iconData = Icons.signal_wifi_4_bar;
+              iconData = Symbols.signal_wifi_4_bar_rounded;
             }
             break;
-          case NetworkType.Vpn: iconData = Icons.vpn_key; break;
-          case NetworkType.Wired: iconData = Icons.lan; break;
-          case NetworkType.Unknown: iconData = Icons.link_off; break;
+          case NetworkType.Vpn: iconData = Symbols.vpn_key_rounded; break;
+          case NetworkType.Wired: iconData = Symbols.lan_rounded; break;
+          case NetworkType.Unknown: iconData = Symbols.link_off_rounded; break;
         }
 
         return Icon(iconData,
