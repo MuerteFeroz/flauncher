@@ -544,29 +544,16 @@ class _CategorySettingsState extends State<_CategorySettings>
         CategoryHeader.defaultAccentByName[_name] ??
         const Color(0xFF00E5C7);
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(20),
+    return _ColorSwatchButton(
+      color: color,
+      displayColor: displayColor,
+      selected: selected,
       onTap: () {
         setState(() {
           _color = color;
         });
         _notifyChange();
       },
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: displayColor,
-          border: Border.all(
-            color: selected ? Colors.white : Colors.transparent,
-            width: 3,
-          ),
-        ),
-        child: color == null
-            ? Icon(Icons.auto_awesome, size: 16, color: Colors.white.withOpacity(0.85))
-            : (selected ? Icon(Icons.check, size: 18, color: Colors.white) : null),
-      ),
     );
   }
 
@@ -733,24 +720,119 @@ class _LauncherSpacerSettingsState extends State<_LauncherSpacerSettings>
   }
 }
 
-Widget _listTile(BuildContext context, Widget title, Widget subtitle, {Widget? trailing}) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 5),
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      decoration: BoxDecoration(
-        color: const Color(0xFF151922),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withOpacity(0.07)),
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: ListTile(
-          dense: true,
-          minVerticalPadding: 8,
-          title: title,
-          subtitle: subtitle,
-          trailing: trailing,
+Widget _listTile(BuildContext context, Widget title, Widget subtitle, {Widget? trailing}) =>
+    _FormCardTile(title: title, subtitle: subtitle, trailing: trailing);
+
+/// Tarjeta de un campo del formulario de Secciones, con el mismo estilo
+/// "pro" que el resto de Ajustes: se resalta con el color de tema apenas
+/// cualquiera de sus controles internos (campo de texto, dropdown, swatch
+/// de color) recibe el foco. Sin esto no había ninguna señal visual de
+/// dónde estaba el foco al navegar con el mando entre los campos.
+class _FormCardTile extends StatefulWidget {
+  final Widget title;
+  final Widget subtitle;
+  final Widget? trailing;
+
+  const _FormCardTile({required this.title, required this.subtitle, this.trailing});
+
+  @override
+  State<_FormCardTile> createState() => _FormCardTileState();
+}
+
+class _FormCardTileState extends State<_FormCardTile> {
+  bool _hasFocus = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color accent = context.select<SettingsService, Color>((s) => s.highlightColor);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Focus(
+        canRequestFocus: false,
+        onFocusChange: (focused) => setState(() => _hasFocus = focused),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          decoration: BoxDecoration(
+            color: const Color(0xFF151922),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: _hasFocus ? accent : Colors.white.withOpacity(0.07),
+              width: _hasFocus ? 2 : 1,
+            ),
+            boxShadow: _hasFocus
+                ? [BoxShadow(color: accent.withOpacity(0.45), blurRadius: 18, spreadRadius: 1)]
+                : null,
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: ListTile(
+              dense: true,
+              minVerticalPadding: 8,
+              title: widget.title,
+              subtitle: widget.subtitle,
+              trailing: widget.trailing,
+            ),
+          ),
         ),
       ),
-    ),
-);
+    );
+  }
+}
+
+/// Botón de color del formulario de Secciones, con un marco de foco
+/// visible (distinto del aro blanco de "seleccionado"), igual al patrón
+/// ya usado en el diálogo de "Tema de color".
+class _ColorSwatchButton extends StatefulWidget {
+  final Color? color;
+  final Color displayColor;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _ColorSwatchButton({
+    required this.color,
+    required this.displayColor,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  State<_ColorSwatchButton> createState() => _ColorSwatchButtonState();
+}
+
+class _ColorSwatchButtonState extends State<_ColorSwatchButton> {
+  bool _hasFocus = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      focusColor: Colors.transparent,
+      hoverColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      onTap: widget.onTap,
+      onFocusChange: (focused) => setState(() => _hasFocus = focused),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: widget.displayColor,
+          border: Border.all(
+            color: widget.selected ? Colors.white : (_hasFocus ? Colors.white : Colors.transparent),
+            width: widget.selected ? 3 : 2,
+          ),
+          boxShadow: _hasFocus
+              ? [BoxShadow(color: widget.displayColor.withOpacity(0.85), blurRadius: 14, spreadRadius: 2)]
+              : null,
+        ),
+        child: widget.color == null
+            ? Icon(Icons.auto_awesome, size: 16, color: Colors.white.withOpacity(0.85))
+            : (widget.selected ? const Icon(Icons.check, size: 18, color: Colors.white) : null),
+      ),
+    );
+  }
+}

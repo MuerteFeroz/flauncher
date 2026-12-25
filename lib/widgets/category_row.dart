@@ -50,6 +50,13 @@ class CategoryRow extends StatelessWidget
         child: ListView.custom(
           padding: const EdgeInsets.all(8),
           scrollDirection: Axis.horizontal,
+          // Un cacheExtent generoso evita que, al navegar rápido con el
+          // mando, el foco quede "pillado" en una tarjeta: sin esto, las
+          // tarjetas fuera de pantalla se construyen de forma perezosa y,
+          // si el scroll de desplazamiento (100ms) no llega a tiempo, la
+          // próxima tarjeta todavía no existe y la navegación no tiene a
+          // dónde moverse.
+          cacheExtent: 2000,
           childrenDelegate: SliverChildBuilderDelegate(
             childCount: applications.length,
             findChildIndexCallback: _findChildIndex,
