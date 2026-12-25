@@ -2,14 +2,20 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flauncher/providers/apps_service.dart';
+import 'package:flauncher/widgets/focus_keyboard_listener.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../app_colors.dart';
 import '../models/app.dart';
 import '../models/category.dart';
 
+const _selectKeys = [LogicalKeyboardKey.select, LogicalKeyboardKey.enter, LogicalKeyboardKey.gameButtonA];
+
 /// Banner destacado, rotando entre los banners reales (Android TV) de las
 /// apps de la categoría "Favoritos", al estilo del carrusel superior del
-/// menú nativo del TV box.
+/// menú nativo del TV box. Navegable con el mando: izquierda/derecha cambia
+/// de app destacada, seleccionar la abre.
 class FeaturedBanner extends StatefulWidget {
   final AppsService appsService;
 
@@ -21,7 +27,7 @@ class FeaturedBanner extends StatefulWidget {
 
 class _FeaturedBannerState extends State<FeaturedBanner> {
   static const Duration _rotationInterval = Duration(seconds: 7);
-  static const Duration _crossfadeDuration = Duration(milliseconds: 900);
+  static const Duration _crossfadeDuration = Duration(milliseconds: 500);
 
   final Map<String, Uint8List?> _bannerCache = {};
 
@@ -29,10 +35,12 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
   int _index = 0;
   List<_FeaturedItem> _items = [];
   String _loadedKey = "";
+  bool _hasFocus = false;
 
   @override
   void initState() {
     super.initState();
+    FocusManager.instance.addHighlightModeListener(_focusHighlightModeChanged);
     _maybeReload();
   }
 
@@ -44,9 +52,12 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
 
   @override
   void dispose() {
+    FocusManager.instance.removeHighlightModeListener(_focusHighlightModeChanged);
     _timer?.cancel();
     super.dispose();
   }
+
+  void _focusHighlightModeChanged(FocusHighlightMode _) => setState(() {});
 
   List<App> get _candidates {
     for (final section in widget.appsService.launcherSections) {
@@ -91,8 +102,12 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
       }
     });
 
+    _restartTimer();
+  }
+
+  void _restartTimer() {
     _timer?.cancel();
-    if (_items.length > 1) {
+    if (_items.length > 1 && !_hasFocus) {
       _timer = Timer.periodic(_rotationInterval, (_) {
         if (!mounted) {
           return;
@@ -101,6 +116,55 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
           _index = (_index + 1) % _items.length;
         });
       });
+    }
+  }
+
+  void _goTo(int index) {
+    if (_items.isEmpty) {
+      return;
+    }
+    setState(() => _index = index % _items.length);
+  }
+
+  void _launchCurrent() {
+    if (_items.isEmpty) {
+      return;
+    }
+    widget.appsService.launchApp(_items[_index].app);
+  }
+
+  KeyEventResult _onPressed(LogicalKeyboardKey key) {
+    if (key == LogicalKeyboardKey.arrowLeft) {
+      if (_items.length > 1) {
+        _goTo((_index - 1 + _items.length) % _items.length);
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.ignored;
+    }
+    if (key == LogicalKeyboardKey.arrowRight) {
+      if (_items.length > 1) {
+        _goTo((_index + 1) % _items.length);
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.ignored;
+    }
+    if (_selectKeys.contains(key)) {
+      _launchCurrent();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  void _onFocusChange(bool focused) {
+    setState(() => _hasFocus = focused);
+    _restartTimer();
+    if (focused) {
+      Scrollable.ensureVisible(
+        context,
+        alignment: 0.0,
+        curve: Curves.easeInOut,
+        duration: const Duration(milliseconds: 150),
+      );
     }
   }
 
@@ -114,122 +178,155 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: AspectRatio(
-          aspectRatio: 21 / 7,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              AnimatedSwitcher(
-                duration: _crossfadeDuration,
-                layoutBuilder: (currentChild, previousChildren) => Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    ...previousChildren,
-                    if (currentChild != null) currentChild,
-                  ],
-                ),
-                child: Image(
-                  key: ValueKey(item.app.packageName),
-                  image: item.image,
-                  fit: BoxFit.cover,
-                ),
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: FractionallySizedBox(
+          widthFactor: 0.5,
+          alignment: Alignment.topLeft,
+          child: FocusKeyboardListener(
+        onPressed: (key) => _onPressed(key),
+        builder: (context) {
+          final bool highlighted = _hasFocus && FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+
+          return InkWell(
+            focusColor: Colors.transparent,
+            onTap: _launchCurrent,
+            onFocusChange: _onFocusChange,
+            borderRadius: BorderRadius.circular(16),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeInOut,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: highlighted ? Border.all(color: FLauncherColors.amber, width: 3) : null,
+                boxShadow: highlighted
+                    ? const [BoxShadow(color: Color(0x99F5A623), blurRadius: 16, spreadRadius: 1)]
+                    : null,
               ),
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                      colors: [Colors.black.withOpacity(0.55), Colors.transparent],
-                      stops: const [0.0, 0.6],
-                    ),
-                  ),
-                ),
-              ),
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Colors.transparent, Colors.black.withOpacity(0.6)],
-                      stops: const [0.55, 1.0],
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 24,
-                right: 24,
-                bottom: 20,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      "DESTACADO",
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: Colors.white70,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 2,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(13),
+                child: AspectRatio(
+                  aspectRatio: 2,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      AnimatedSwitcher(
+                        duration: _crossfadeDuration,
+                        layoutBuilder: (currentChild, previousChildren) => Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            ...previousChildren,
+                            if (currentChild != null) currentChild,
+                          ],
+                        ),
+                        child: Image(
+                          key: ValueKey(item.app.packageName),
+                          image: item.image,
+                          fit: BoxFit.cover,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      item.app.name,
-                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        shadows: const [Shadow(color: Colors.black87, offset: Offset(1, 1), blurRadius: 10)],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.play_arrow_rounded, color: Colors.black, size: 20),
-                          const SizedBox(width: 6),
-                          Text(
-                            "Abrir",
-                            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                              color: Colors.black,
-                              fontWeight: FontWeight.bold,
+                      Positioned.fill(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.centerLeft,
+                              end: Alignment.centerRight,
+                              colors: [Colors.black.withOpacity(0.6), Colors.transparent],
+                              stops: const [0.0, 0.65],
                             ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              if (_items.length > 1)
-                Positioned(
-                  right: 16,
-                  bottom: 16,
-                  child: Row(
-                    children: [
-                      for (int i = 0; i < _items.length; i++)
-                        Container(
-                          margin: const EdgeInsets.only(left: 6),
-                          width: i == _index ? 18 : 6,
-                          height: 6,
+                      Positioned.fill(
+                        child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: i == _index ? Colors.white : Colors.white38,
-                            borderRadius: BorderRadius.circular(3),
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Colors.transparent, Colors.black.withOpacity(0.65)],
+                              stops: const [0.5, 1.0],
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: 24,
+                        right: 24,
+                        bottom: 18,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              "DESTACADO",
+                              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                color: Colors.white70,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 2,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              item.app.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                shadows: const [Shadow(color: Colors.black87, offset: Offset(1, 1), blurRadius: 10)],
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.play_arrow_rounded, color: Colors.black, size: 18),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    "Abrir",
+                                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (_items.length > 1)
+                        Positioned(
+                          right: 16,
+                          bottom: 16,
+                          child: Row(
+                            children: [
+                              for (int i = 0; i < _items.length; i++)
+                                Container(
+                                  margin: const EdgeInsets.only(left: 6),
+                                  width: i == _index ? 18 : 6,
+                                  height: 6,
+                                  decoration: BoxDecoration(
+                                    color: i == _index ? Colors.white : Colors.white38,
+                                    borderRadius: BorderRadius.circular(3),
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
                     ],
                   ),
                 ),
-            ],
+              ),
+            ),
+          );
+        },
           ),
         ),
       ),
