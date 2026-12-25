@@ -92,8 +92,8 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
         return AspectRatio(
           aspectRatio: 16 / 9,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeInOut,
+            duration: const Duration(milliseconds: 170),
+            curve: Curves.easeOut,
             transformAlignment: Alignment.center,
             transform: _scaleTransform(context),
             child: Material(
@@ -159,9 +159,9 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: color.withOpacity(0.6),
-                                  blurRadius: 16,
-                                  spreadRadius: 1,
+                                  color: color.withOpacity(0.45),
+                                  blurRadius: 26,
+                                  spreadRadius: 0,
                                 ),
                               ],
                             ),
@@ -306,7 +306,7 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
   Matrix4 _scaleTransform(BuildContext context) {
     double scale = 1.0;
     if (!_moving && _shouldHighlight(context)) {
-      scale = 1.1;
+      scale = 1.07;
     }
     return Matrix4.diagonal3Values(scale, scale, 1.0);
   }

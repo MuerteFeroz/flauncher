@@ -198,13 +198,13 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
             onFocusChange: _onFocusChange,
             borderRadius: BorderRadius.circular(16),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeInOut,
+              duration: const Duration(milliseconds: 170),
+              curve: Curves.easeOut,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
                 border: highlighted ? Border.all(color: highlightColor, width: 3) : null,
                 boxShadow: highlighted
-                    ? [BoxShadow(color: highlightColor.withOpacity(0.6), blurRadius: 16, spreadRadius: 1)]
+                    ? [BoxShadow(color: highlightColor.withOpacity(0.45), blurRadius: 26, spreadRadius: 0)]
                     : null,
               ),
               child: ClipRRect(

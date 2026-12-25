@@ -37,6 +37,11 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   initializeDateFormatting();
 
+  // FLauncherPro is controlled entirely via remote D-pad, never touch, so the
+  // focus highlight should always be visible instead of relying on Flutter's
+  // touch/keyboard interaction heuristic to decide when to show it.
+  FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTraditional;
+
   final sharedPreferences = await SharedPreferences.getInstance();
   final fLauncherChannel = FLauncherChannel();
   final fLauncherDatabase = FLauncherDatabase(connect());
