@@ -65,9 +65,23 @@ class CategoryRow extends StatelessWidget
             // a cualquier fila, por corta que sea, suficiente rango de
             // scroll para que la primera y la última tarjeta también
             // puedan alcanzar la posición de anclaje.
-            final double edgePadding = constraints.maxWidth;
+            //
+            // A la izquierda alcanza con un margen chico (solo lo que hace
+            // falta para que la primera tarjeta pueda anclarse): si fuera
+            // tan grande como el ancho de pantalla, en reposo (sin ninguna
+            // tarjeta enfocada todavía, por ejemplo justo después de
+            // cambiar la Distribución de una sección en Ajustes) el scroll
+            // arranca en 0 y deja TODO el contenido real escondido detrás
+            // de ese relleno: la fila se ve completamente vacía hasta que
+            // el foco entra en ella y el ensureVisible la desplaza. A la
+            // derecha sí hace falta un margen generoso, para que una
+            // tarjeta intermedia o la última también puedan desplazarse
+            // hasta la posición de anclaje.
+            final double leadingEdgePadding = 220;
+            final double trailingEdgePadding = constraints.maxWidth;
             return ListView.custom(
-              padding: EdgeInsets.fromLTRB(8 + edgePadding, 8, 8 + edgePadding, 8),
+              padding: EdgeInsets.fromLTRB(
+                  8 + leadingEdgePadding, 8, 8 + trailingEdgePadding, 8),
               scrollDirection: Axis.horizontal,
               // Un cacheExtent generoso evita que, al navegar rápido con el
               // mando, el foco quede "pillado" en una tarjeta: sin esto, las
