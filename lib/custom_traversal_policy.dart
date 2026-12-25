@@ -21,6 +21,17 @@ class RowByRowTraversalPolicy extends FocusTraversalPolicy with DirectionalFocus
     NodeSearcher searcher = NodeSearcher(direction);
     List<CandidateNode> candidates = searcher.findCandidates(nodes, currentNode);
     if (candidates.isEmpty) {
+      // Izquierda/Derecha nunca cambian de fila: al llegar al final de una
+      // fila, el foco da la vuelta a la otra punta de esa misma fila. Solo
+      // Arriba/Abajo cambian de categoría, para que la navegación horizontal
+      // sea siempre predecible.
+      if (direction == TraversalDirection.left || direction == TraversalDirection.right) {
+        FocusNode? wrapped = searcher.findWrapAroundNode(nodes, currentNode);
+        if (wrapped != null) {
+          wrapped.requestFocus();
+          return true;
+        }
+      }
       return super.inDirection(currentNode, direction);
     }
     FocusNode nextNode = searcher.findBestFocusNode(candidates, currentNode);
@@ -74,6 +85,25 @@ class NodeSearcher {
       }
       return bestNode;
     });
+  }
+
+  /// Cuando Izquierda/Derecha se queda sin candidatos en la fila actual
+  /// (está en el extremo), busca el nodo en la otra punta de esa misma
+  /// fila para dar la vuelta en vez de saltar a otra categoría.
+  FocusNode? findWrapAroundNode(List<FocusNode> nodes, FocusNode from) {
+    List<FocusNode> sameRow = nodes.where((node) => node != from && node.isOnTheSameRow(from)).toList();
+    if (sameRow.isEmpty) {
+      return null;
+    }
+
+    switch (directionToSearch) {
+      case TraversalDirection.right:
+        return sameRow.reduce((a, b) => a.isLeftTo(b) ? a : b);
+      case TraversalDirection.left:
+        return sameRow.reduce((a, b) => a.isRightTo(b) ? a : b);
+      default:
+        return null;
+    }
   }
 }
 
