@@ -215,7 +215,7 @@ class LauncherSectionPanelPage extends StatelessWidget
                   }
 
                   return Padding(
-                    padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
+                    padding: EdgeInsets.fromLTRB(16, 0, 16, 6),
                     child: _ProActionButton(
                       label: localizations.save,
                       color: Colors.greenAccent[700]!,
@@ -227,7 +227,7 @@ class LauncherSectionPanelPage extends StatelessWidget
 
               if (!creating)
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  padding: EdgeInsets.fromLTRB(16, 0, 16, 6),
                   child: _ProActionButton(
                     label: localizations.delete,
                     color: Colors.red[400]!,
@@ -940,10 +940,10 @@ class _ProActionButtonState extends State<_ProActionButton> {
         onTap: widget.onPressed,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 120),
-          padding: const EdgeInsets.symmetric(vertical: 14),
+          padding: const EdgeInsets.symmetric(vertical: 9),
           decoration: BoxDecoration(
             color: background,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: _hasFocus ? Colors.white : Colors.transparent,
               width: 2,
@@ -955,7 +955,7 @@ class _ProActionButtonState extends State<_ProActionButton> {
           alignment: Alignment.center,
           child: Text(
             widget.label,
-            style: TextStyle(color: textColor, fontWeight: FontWeight.bold, fontSize: 15),
+            style: TextStyle(color: textColor, fontWeight: FontWeight.bold, fontSize: 14),
           ),
         ),
       ),
@@ -990,7 +990,23 @@ class _FormCardTileState extends State<_FormCardTile> {
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Focus(
         canRequestFocus: false,
-        onFocusChange: (focused) => setState(() => _hasFocus = focused),
+        onFocusChange: (focused) {
+          setState(() => _hasFocus = focused);
+
+          // El SingleChildScrollView del formulario no sigue el foco del
+          // mando por sí solo (a diferencia de un campo de texto, que
+          // Flutter sí desplaza automáticamente): sin esto, campos como
+          // Row Height quedaban tapados por el divisor/los botones de
+          // abajo al navegar hacia ellos con DPAD, visibles solo si el
+          // usuario hacía scroll manualmente.
+          if (focused) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (context.mounted) {
+                Scrollable.ensureVisible(context, alignment: 0.5, duration: const Duration(milliseconds: 180));
+              }
+            });
+          }
+        },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOut,
