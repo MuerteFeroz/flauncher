@@ -17,7 +17,9 @@
  */
 
 import 'package:flauncher/providers/apps_service.dart';
+import 'package:flauncher/widgets/settings/settings_card_tile.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import 'package:flauncher/l10n/generated/app_localizations.dart';
 
@@ -39,21 +41,27 @@ class AddToCategoryDialog extends StatelessWidget {
 
           return SimpleDialog(
           title: Text(localizations.withEllipsisAddTo),
-          contentPadding: EdgeInsets.all(16),
-          children: categories
-              .map(
-                (category) => Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: ListTile(
-                    onTap: () async {
-                      await context.read<AppsService>().addToCategory(selectedApplication, category);
-                      Navigator.of(context).pop();
-                    },
-                    title: Text(category.name),
-                  ),
-                ),
-              )
-              .toList(),
+          contentPadding: const EdgeInsets.all(16),
+          children: [
+            SizedBox(
+              width: 320,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (int i = 0; i < categories.length; i++)
+                    SettingsNavTile(
+                      autofocus: i == 0,
+                      icon: Symbols.add_box_rounded,
+                      title: categories[i].name,
+                      onPressed: () async {
+                        await context.read<AppsService>().addToCategory(selectedApplication, categories[i]);
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                ],
+              ),
+            ),
+          ],
         );
         },
       );

@@ -19,6 +19,7 @@
 import 'package:flauncher/database.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/widgets/right_panel_dialog.dart';
+import 'package:flauncher/widgets/settings/settings_card_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
@@ -80,38 +81,24 @@ class ApplicationInfoPanel extends StatelessWidget
               child: SingleChildScrollView(
                 child: Column(
                  children: [
-                   TextButton(
-                     child: Row(
-                       children: [
-                         const Icon(Symbols.open_in_new_rounded),
-                         Container(width: 8),
-                         Text(localizations.open, style: Theme.of(context).textTheme.bodyMedium),
-                       ],
-                     ),
+                   SettingsNavTile(
+                     autofocus: true,
+                     icon: Symbols.open_in_new_rounded,
+                     title: localizations.open,
                      onPressed: () async {
                        await context.read<AppsService>().launchApp(application);
                        Navigator.of(context).pop(ApplicationInfoPanelResult.none);
                      },
                    ),
                    if (category?.sort == CategorySort.manual)
-                     TextButton(
-                       child: Row(
-                         children: [
-                           const Icon(Symbols.open_with_rounded),
-                           Container(width: 8),
-                           Text(localizations.reorder, style: Theme.of(context).textTheme.bodyMedium),
-                         ],
-                       ),
+                     SettingsNavTile(
+                       icon: Symbols.open_with_rounded,
+                       title: localizations.reorder,
                        onPressed: () => Navigator.of(context).pop(ApplicationInfoPanelResult.reorderApp),
                      ),
-                   TextButton(
-                     child: Row(
-                       children: [
-                         Icon(application.hidden ? Symbols.visibility_rounded : Symbols.visibility_off_rounded),
-                         Container(width: 8),
-                         Text(application.hidden ? localizations.show : localizations.hide, style: Theme.of(context).textTheme.bodyMedium),
-                       ],
-                     ),
+                   SettingsNavTile(
+                     icon: application.hidden ? Symbols.visibility_rounded : Symbols.visibility_off_rounded,
+                     title: application.hidden ? localizations.show : localizations.hide,
                      onPressed: () async {
                        if (application.hidden) {
                          await context.read<AppsService>().showApplication(application);
@@ -122,45 +109,23 @@ class ApplicationInfoPanel extends StatelessWidget
                      },
                    ),
                    if (category != null)
-                     TextButton(
-                       child: Row(
-                         children: [
-                           const Icon(Symbols.delete_sweep_rounded),
-                           Container(width: 8),
-                           Flexible(
-                             child: Text(
-                               localizations.removeFrom(category!.name),
-                               style: Theme.of(context).textTheme.bodyMedium,
-                               maxLines: 2,
-                               overflow: TextOverflow.ellipsis,
-                             ),
-                           ),
-                         ],
-                       ),
+                     SettingsNavTile(
+                       icon: Symbols.delete_sweep_rounded,
+                       title: localizations.removeFrom(category!.name),
                        onPressed: () async {
                          await context.read<AppsService>().removeFromCategory(application, category!);
                          Navigator.of(context).pop(ApplicationInfoPanelResult.none);
                        },
                      ),
                    const Divider(),
-                   TextButton(
-                     child: Row(
-                       children: [
-                         const Icon(Symbols.info_rounded),
-                         Container(width: 8),
-                         Text(localizations.appInfo, style: Theme.of(context).textTheme.bodyMedium),
-                       ],
-                     ),
+                   SettingsNavTile(
+                     icon: Symbols.info_rounded,
+                     title: localizations.appInfo,
                      onPressed: () => context.read<AppsService>().openAppInfo(application),
                    ),
-                   TextButton(
-                     child: Row(
-                       children: [
-                         const Icon(Symbols.delete_rounded),
-                         Container(width: 8),
-                         Text(localizations.uninstall, style: Theme.of(context).textTheme.bodyMedium),
-                       ],
-                     ),
+                   SettingsNavTile(
+                     icon: Symbols.delete_rounded,
+                     title: localizations.uninstall,
                      onPressed: () async {
                        await context.read<AppsService>().uninstallApp(application);
                        Navigator.of(context).pop(ApplicationInfoPanelResult.none);

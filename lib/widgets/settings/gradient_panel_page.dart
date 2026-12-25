@@ -17,68 +17,121 @@
  */
 
 import 'package:flauncher/gradients.dart';
+import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/widgets/ensure_visible.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 class GradientPanelPage extends StatelessWidget {
   static const String routeName = "gradient_panel";
 
   @override
-  Widget build(BuildContext context) => Column(
-        children: [
-          Text("Gradient", style: Theme.of(context).textTheme.titleLarge),
-          const Divider(),
-          Expanded(
-            child: GridView.count(
-              crossAxisCount: 2,
-              childAspectRatio: 4 / 3,
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-              children: FLauncherGradients.all
-                  .map((gradient) => EnsureVisible(alignment: 0.5, child: _gradientCard(gradient)))
-                  .toList(),
-            ),
-          ),
-        ],
-      );
+  Widget build(BuildContext context) {
+    final String? currentUuid = context.select<WallpaperService, String?>(
+      (s) => s.wallpaper == null ? s.gradient.uuid : null,
+    );
 
-  Widget _gradientCard(FLauncherGradient fLauncherGradient) => Focus(
-        key: Key("gradient-${fLauncherGradient.uuid}"),
-        canRequestFocus: false,
-        child: Builder(
-          builder: (context) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Card(
-                  clipBehavior: Clip.antiAlias,
-                  shape: _cardBorder(Focus.of(context).hasFocus),
-                  child: InkWell(
-                    autofocus: fLauncherGradient == FLauncherGradients.greatWhale,
-                    onTap: () => context.read<WallpaperService>().setGradient(fLauncherGradient),
-                    child: Container(decoration: BoxDecoration(gradient: fLauncherGradient.gradient)),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: AnimatedDefaultTextStyle(
-                  style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                        decoration: TextDecoration.underline,
-                        color: Focus.of(context).hasFocus ? Colors.white : null,
+    return Column(
+      children: [
+        Text("Degradado", style: Theme.of(context).textTheme.titleLarge),
+        const Divider(),
+        Expanded(
+          child: GridView.count(
+            crossAxisCount: 2,
+            childAspectRatio: 4 / 3,
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            children: FLauncherGradients.all
+                .map((gradient) => EnsureVisible(
+                      alignment: 0.5,
+                      child: _GradientCard(
+                        gradient: gradient,
+                        selected: gradient.uuid == currentUuid,
                       ),
-                  duration: const Duration(milliseconds: 150),
-                  child: Text(fLauncherGradient.name, overflow: TextOverflow.ellipsis),
-                ),
-              ),
-            ],
+                    ))
+                .toList(),
           ),
         ),
-      );
+      ],
+    );
+  }
+}
 
-  ShapeBorder? _cardBorder(bool hasFocus) => hasFocus
-      ? RoundedRectangleBorder(side: const BorderSide(color: Colors.white, width: 2), borderRadius: BorderRadius.circular(4))
-      : null;
+class _GradientCard extends StatefulWidget {
+  final FLauncherGradient gradient;
+  final bool selected;
+
+  const _GradientCard({required this.gradient, required this.selected});
+
+  @override
+  State<_GradientCard> createState() => _GradientCardState();
+}
+
+class _GradientCardState extends State<_GradientCard> {
+  bool _hasFocus = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color accent = context.select<SettingsService, Color>((s) => s.highlightColor);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Card(
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              side: BorderSide(
+                color: widget.selected ? accent : (_hasFocus ? Colors.white : Colors.transparent),
+                width: widget.selected ? 3 : 2,
+              ),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Stack(
+              children: [
+                InkWell(
+                  autofocus: widget.gradient == FLauncherGradients.greatWhale,
+                  focusColor: Colors.transparent,
+                  hoverColor: Colors.transparent,
+                  highlightColor: Colors.transparent,
+                  onFocusChange: (focused) => setState(() => _hasFocus = focused),
+                  onTap: () => context.read<WallpaperService>().setGradient(widget.gradient),
+                  child: Container(decoration: BoxDecoration(gradient: widget.gradient.gradient)),
+                ),
+                if (widget.selected)
+                  Positioned(
+                    right: 6,
+                    top: 6,
+                    child: Container(
+                      width: 22,
+                      height: 22,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: accent,
+                        boxShadow: [BoxShadow(color: accent.withOpacity(0.6), blurRadius: 8, spreadRadius: 1)],
+                      ),
+                      child: const Icon(Symbols.check_rounded, size: 14, color: Colors.white),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: AnimatedDefaultTextStyle(
+            style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                  fontWeight: widget.selected ? FontWeight.w700 : FontWeight.normal,
+                  color: widget.selected ? accent : (_hasFocus ? Colors.white : null),
+                ),
+            duration: const Duration(milliseconds: 150),
+            child: Text(widget.gradient.name, overflow: TextOverflow.ellipsis),
+          ),
+        ),
+      ],
+    );
+  }
 }

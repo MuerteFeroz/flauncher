@@ -20,6 +20,7 @@ import 'package:flauncher/actions.dart';
 import 'package:flauncher/app_colors.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/launcher_state.dart';
+import 'package:flauncher/providers/settings_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -57,6 +58,13 @@ class FLauncherApp extends StatelessWidget
     LauncherState launcherState = context.read<LauncherState>();
     launcherState.refresh(appsService);
 
+    // El acento global es elegido por el usuario en Ajustes > Apariencia >
+    // Tema de color: se escucha (watch, no read) para que los controles
+    // nativos de Flutter que toman su color del Theme en vez de leerlo
+    // directo de SettingsService (cursor y selección de texto, borde de
+    // foco de los campos) también queden coordinados con el resto.
+    final Color accent = context.watch<SettingsService>().highlightColor;
+
     return MaterialApp(
       shortcuts: {
         ...WidgetsApp.defaultShortcuts,
@@ -80,8 +88,8 @@ class FLauncherApp extends StatelessWidget
         useMaterial3: true,
         brightness: Brightness.dark,
         primarySwatch: _swatch,
-        colorScheme: const ColorScheme.dark(
-          primary: FLauncherColors.amber,
+        colorScheme: ColorScheme.dark(
+          primary: accent,
           secondary: FLauncherColors.cyan,
           surface: FLauncherColors.card,
         ),
@@ -93,13 +101,13 @@ class FLauncherApp extends StatelessWidget
         appBarTheme: const AppBarTheme(elevation: 0, backgroundColor: Colors.transparent),
         typography: Typography.material2018(),
         inputDecorationTheme: InputDecorationTheme(
-          focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: FLauncherColors.amber)),
+          focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: accent)),
           labelStyle: Typography.material2018().white.bodyMedium,
         ),
-        textSelectionTheme: const TextSelectionThemeData(
-          cursorColor: FLauncherColors.amber,
-          selectionColor: FLauncherColors.amber,
-          selectionHandleColor: FLauncherColors.amber,
+        textSelectionTheme: TextSelectionThemeData(
+          cursorColor: accent,
+          selectionColor: accent,
+          selectionHandleColor: accent,
         ),
       ),
       home: Builder(

@@ -99,6 +99,8 @@ class _SettingsCardTileState extends State<SettingsCardTile> {
                       Text(
                         widget.title,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       if (widget.subtitle != null) ...[
                         const SizedBox(height: 2),

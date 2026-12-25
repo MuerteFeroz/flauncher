@@ -18,6 +18,7 @@
 
 import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/widgets/settings/gradient_panel_page.dart';
+import 'package:flauncher/widgets/settings/settings_card_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
@@ -33,26 +34,16 @@ class WallpaperPanelPage extends StatelessWidget {
     return Column(
         children: [
           Text(localizations.wallpaper, style: Theme.of(context).textTheme.titleLarge),
-          Divider(),
-          TextButton(
+          const Divider(),
+          SettingsNavTile(
             autofocus: true,
-            child: Row(
-              children: [
-                Icon(Symbols.gradient_rounded),
-                Container(width: 8),
-                Text(localizations.gradient, style: Theme.of(context).textTheme.bodyMedium),
-              ],
-            ),
+            icon: Symbols.gradient_rounded,
+            title: localizations.gradient,
             onPressed: () => Navigator.of(context).pushNamed(GradientPanelPage.routeName),
           ),
-          TextButton(
-            child: Row(
-              children: [
-                Icon(Symbols.insert_drive_file_rounded),
-                Container(width: 8),
-                Text(localizations.picture, style: Theme.of(context).textTheme.bodyMedium),
-              ],
-            ),
+          SettingsNavTile(
+            icon: Symbols.insert_drive_file_rounded,
+            title: localizations.picture,
             onPressed: () async {
               try {
                 await context.read<WallpaperService>().pickWallpaper();

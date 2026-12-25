@@ -45,6 +45,7 @@ class _ApplicationsPanelPageState extends State<ApplicationsPanelPage> {
   @override
   Widget build(BuildContext context) {
     AppLocalizations localizations = AppLocalizations.of(context)!;
+    final Color accent = context.select<SettingsService, Color>((s) => s.highlightColor);
 
     if (_title.isEmpty) {
       _title = localizations.tvApplications;
@@ -59,6 +60,9 @@ class _ApplicationsPanelPageState extends State<ApplicationsPanelPage> {
             Material(
               type: MaterialType.transparency,
               child: TabBar(
+                indicatorColor: accent,
+                labelColor: accent,
+                unselectedLabelColor: Colors.white.withOpacity(0.5),
                 onTap: (index) {
                   switch (index) {
                     case 0:
