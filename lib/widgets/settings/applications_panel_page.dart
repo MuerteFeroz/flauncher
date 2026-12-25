@@ -23,7 +23,7 @@ import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/add_to_category_dialog.dart';
 import 'package:flauncher/widgets/application_info_panel.dart';
 import 'package:flauncher/widgets/ensure_visible.dart';
-import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
+import 'package:flauncher/widgets/fpro/fpro_icon_button.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
@@ -197,7 +197,7 @@ class _AppListItemState extends State<_AppListItem>
                   ),
                 ),
                 if (!widget.application.hidden) ...[
-                  _SettingsIconActionButton(
+                  FProIconButton(
                     icon: Symbols.add_box_rounded,
                     onPressed: () => showDialog<Category>(
                       context: context,
@@ -206,7 +206,7 @@ class _AppListItemState extends State<_AppListItem>
                   ),
                   const SizedBox(width: 8),
                 ],
-                _SettingsIconActionButton(
+                FProIconButton(
                   icon: Symbols.info_rounded,
                   onPressed: () => showDialog(
                     context: context,
@@ -228,52 +228,5 @@ class _AppListItemState extends State<_AppListItem>
   Future<ImageProvider> _loadAppIcon(AppsService service) async {
     Uint8List bytes = await service.getAppIcon(widget.application.packageName);
     return MemoryImage(bytes);
-  }
-}
-
-/// Botón de ícono con el mismo estilo "pro" (resplandor en el color de
-/// tema al enfocarlo) usado en las tarjetas de Ajustes.
-class _SettingsIconActionButton extends StatefulWidget {
-  final IconData icon;
-  final VoidCallback onPressed;
-
-  const _SettingsIconActionButton({required this.icon, required this.onPressed});
-
-  @override
-  State<_SettingsIconActionButton> createState() => _SettingsIconActionButtonState();
-}
-
-class _SettingsIconActionButtonState extends State<_SettingsIconActionButton> {
-  bool _hasFocus = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color accent = context.select<SettingsService, Color>((s) => s.highlightColor);
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        focusColor: Colors.transparent,
-        hoverColor: Colors.transparent,
-        highlightColor: Colors.transparent,
-        splashColor: accent.withOpacity(0.15),
-        onTap: widget.onPressed,
-        onFocusChange: (focused) => setState(() => _hasFocus = focused),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          width: 40,
-          height: 40,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: accent.withOpacity(_hasFocus ? 0.3 : 0.14),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: _hasFocus ? accent : Colors.transparent, width: 2),
-            boxShadow: FProFocusGlow.of(active: _hasFocus, color: accent),
-          ),
-          child: Icon(widget.icon, color: accent, size: 20),
-        ),
-      ),
-    );
   }
 }

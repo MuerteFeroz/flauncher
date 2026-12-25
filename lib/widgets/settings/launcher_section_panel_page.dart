@@ -24,6 +24,7 @@ import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/category_header.dart';
 import 'package:flauncher/widgets/confirm_dialog.dart';
 import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
+import 'package:flauncher/widgets/fpro/fpro_icon_button.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
@@ -286,9 +287,11 @@ class _PanelHeader extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         children: [
-          _HeaderIconButton(
+          FProIconButton(
             icon: Symbols.arrow_back_rounded,
             onPressed: () => Navigator.of(context).pop(),
+            size: 38,
+            restOpacity: 0.1,
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -301,65 +304,15 @@ class _PanelHeader extends StatelessWidget {
           ),
           if (onDelete != null) ...[
             const SizedBox(width: 10),
-            _HeaderIconButton(
+            FProIconButton(
               icon: Symbols.delete_outline_rounded,
-              destructive: true,
+              color: Colors.red[300],
               onPressed: () => onDelete!(),
+              size: 38,
+              restOpacity: 0.1,
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _HeaderIconButton extends StatefulWidget {
-  final IconData icon;
-  final VoidCallback onPressed;
-  final bool destructive;
-
-  const _HeaderIconButton({required this.icon, required this.onPressed, this.destructive = false});
-
-  @override
-  State<_HeaderIconButton> createState() => _HeaderIconButtonState();
-}
-
-class _HeaderIconButtonState extends State<_HeaderIconButton> {
-  bool _hasFocus = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color accent = widget.destructive
-        ? Colors.red[300]!
-        : context.select<SettingsService, Color>((s) => s.highlightColor);
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        focusColor: Colors.transparent,
-        hoverColor: Colors.transparent,
-        highlightColor: Colors.transparent,
-        splashColor: accent.withOpacity(0.15),
-        onTap: widget.onPressed,
-        onFocusChange: (focused) => setState(() => _hasFocus = focused),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          width: 38,
-          height: 38,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: accent.withOpacity(_hasFocus ? 0.3 : 0.1),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: _hasFocus ? accent : Colors.transparent, width: 2),
-            // Mismo resplandor que el resto de los controles enfocables de
-            // Ajustes (tarjetas de campo, chips, botones): antes este botón
-            // solo cambiaba de borde al enfocarse, sin el resplandor que sí
-            // tienen todos los demás, y se sentía "menos" enfocado que ellos.
-            boxShadow: FProFocusGlow.of(active: _hasFocus, color: accent),
-          ),
-          child: Icon(widget.icon, color: accent, size: 20),
-        ),
       ),
     );
   }

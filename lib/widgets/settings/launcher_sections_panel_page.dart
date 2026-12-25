@@ -17,9 +17,8 @@
  */
 
 import 'package:flauncher/providers/apps_service.dart';
-import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/ensure_visible.dart';
-import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
+import 'package:flauncher/widgets/fpro/fpro_icon_button.dart';
 import 'package:flauncher/widgets/settings/launcher_section_panel_page.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -103,17 +102,17 @@ class LauncherSectionsPanelPage extends StatelessWidget
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              _SectionIconActionButton(
+              FProIconButton(
                 icon: Symbols.arrow_upward_rounded,
                 onPressed: index > 0 ? () => _move(context, index, index - 1) : null,
               ),
               const SizedBox(width: 8),
-              _SectionIconActionButton(
+              FProIconButton(
                 icon: Symbols.arrow_downward_rounded,
                 onPressed: last ? null : () => _move(context, index, index + 1),
               ),
               const SizedBox(width: 8),
-              _SectionIconActionButton(
+              FProIconButton(
                 autofocus: autofocus,
                 icon: Symbols.settings_rounded,
                 onPressed: () {
@@ -129,59 +128,5 @@ class LauncherSectionsPanelPage extends StatelessWidget
 
   Future<void> _move(BuildContext context, int oldIndex, int newIndex) async {
     await context.read<AppsService>().moveSection(oldIndex, newIndex);
-  }
-}
-
-/// Botón de ícono con el mismo estilo "pro" que el resto de Ajustes,
-/// con soporte para un estado deshabilitado (p. ej. mover arriba/abajo
-/// en el primer/último elemento de la lista).
-class _SectionIconActionButton extends StatefulWidget {
-  final IconData icon;
-  final VoidCallback? onPressed;
-  final bool autofocus;
-
-  const _SectionIconActionButton({required this.icon, required this.onPressed, this.autofocus = false});
-
-  @override
-  State<_SectionIconActionButton> createState() => _SectionIconActionButtonState();
-}
-
-class _SectionIconActionButtonState extends State<_SectionIconActionButton> {
-  bool _hasFocus = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color accent = context.select<SettingsService, Color>((s) => s.highlightColor);
-    final bool enabled = widget.onPressed != null;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        autofocus: widget.autofocus,
-        borderRadius: BorderRadius.circular(10),
-        focusColor: Colors.transparent,
-        hoverColor: Colors.transparent,
-        highlightColor: Colors.transparent,
-        splashColor: accent.withOpacity(0.15),
-        onTap: widget.onPressed,
-        onFocusChange: (focused) => setState(() => _hasFocus = focused),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          width: 40,
-          height: 40,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: accent.withOpacity(enabled ? (_hasFocus ? 0.3 : 0.14) : 0.05),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: _hasFocus && enabled ? accent : Colors.transparent, width: 2),
-            // Mismo resplandor que el resto de los controles enfocables de
-            // Ajustes (tarjetas de campo, chips, botones), para que este
-            // botón no se sienta "menos" enfocado que ellos.
-            boxShadow: FProFocusGlow.of(active: _hasFocus && enabled, color: accent),
-          ),
-          child: Icon(widget.icon, color: enabled ? accent : Colors.white24, size: 20),
-        ),
-      ),
-    );
   }
 }
