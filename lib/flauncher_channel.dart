@@ -65,6 +65,23 @@ class FLauncherChannel {
 
   Future<void> startAmbientMode() async => await _methodChannel.invokeMethod("startAmbientMode");
 
+  Future<List<Map<dynamic, dynamic>>> getTvChannels() async {
+    List<dynamic>? channels = await _methodChannel.invokeMethod("getTvChannels");
+    return (channels ?? const []).cast<Map<dynamic, dynamic>>();
+  }
+
+  Future<List<Map<dynamic, dynamic>>> getWatchNextPrograms() async {
+    List<dynamic>? programs = await _methodChannel.invokeMethod("getWatchNextPrograms");
+    return (programs ?? const []).cast<Map<dynamic, dynamic>>();
+  }
+
+  Future<Uint8List> getProgramPoster(String posterArtUri) async {
+    Uint8List? bytes = await _methodChannel.invokeMethod("getProgramPoster", posterArtUri);
+    return bytes ?? Uint8List(0);
+  }
+
+  Future<void> launchProgram(String intentUri) async => await _methodChannel.invokeMethod('launchProgram', intentUri);
+
   void addAppsChangedListener(void Function(Map<String, dynamic>) listener) =>
       _appsEventChannel.receiveBroadcastStream().listen((event) {
         Map<dynamic, dynamic> eventMap = event;

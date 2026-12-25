@@ -194,49 +194,183 @@ class SettingsPanelPage extends StatelessWidget {
   }
 
   Future<void> _highlightColorDialog(BuildContext context) async {
-    SettingsService service = context.read<SettingsService>();
-    final current = service.highlightColorValue;
-
-    final newValue = await showDialog<Tuple2<bool, int?>>(
+    await showDialog<void>(
       context: context,
-      builder: (context) => SimpleDialog(
-        title: const Text("Tema de color"),
+      builder: (context) => const _HighlightColorDialog(),
+    );
+  }
+}
+
+/// Diálogo de "Tema de color": aplica cada cambio en vivo (paleta o
+/// personalizado) para que se vea el resultado de inmediato en vez de
+/// elegir "a ciegas", y permite elegir cualquier color vía Tono/Saturación/Brillo.
+class _HighlightColorDialog extends StatefulWidget {
+  const _HighlightColorDialog();
+
+  @override
+  State<_HighlightColorDialog> createState() => _HighlightColorDialogState();
+}
+
+class _HighlightColorDialogState extends State<_HighlightColorDialog> {
+  late HSVColor _hsv;
+
+  @override
+  void initState() {
+    super.initState();
+    _hsv = HSVColor.fromColor(context.read<SettingsService>().highlightColor);
+  }
+
+  void _apply(Color color) {
+    setState(() => _hsv = HSVColor.fromColor(color));
+    context.read<SettingsService>().setHighlightColorValue(color.value);
+  }
+
+  void _applyAutomatic() {
+    setState(() => _hsv = HSVColor.fromColor(FLauncherColors.amber));
+    context.read<SettingsService>().setHighlightColorValue(null);
+  }
+
+  void _applyHsv(HSVColor hsv) {
+    setState(() => _hsv = hsv);
+    context.read<SettingsService>().setHighlightColorValue(hsv.toColor().value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final int? current = context.select<SettingsService, int?>((s) => s.highlightColorValue);
+    final Color previewColor = _hsv.toColor();
+
+    return SimpleDialog(
+      title: const Text("Tema de color"),
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text(
+            "Define el color de resaltado y los colores por defecto de "
+            "las secciones, para que se vean coordinados. Los cambios se "
+            "aplican al instante.",
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white70),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: previewColor,
+                  border: Border.all(color: Colors.white24, width: 2),
+                  boxShadow: [BoxShadow(color: previewColor.withOpacity(0.6), blurRadius: 14, spreadRadius: 1)],
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  "Vista previa en vivo",
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              _highlightColorSwatch(context, null, current),
+              for (final color in FLauncherColors.accentPalette) _highlightColorSwatch(context, color, current),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text(
+            "Personalizado",
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+          ),
+        ),
+        _hsvSlider(
+          label: "Tono",
+          value: _hsv.hue,
+          min: 0,
+          max: 360,
+          color: previewColor,
+          onChanged: (value) => _applyHsv(_hsv.withHue(value)),
+        ),
+        _hsvSlider(
+          label: "Saturación",
+          value: _hsv.saturation,
+          min: 0,
+          max: 1,
+          color: previewColor,
+          onChanged: (value) => _applyHsv(_hsv.withSaturation(value)),
+        ),
+        _hsvSlider(
+          label: "Brillo",
+          value: _hsv.value,
+          min: 0,
+          max: 1,
+          color: previewColor,
+          onChanged: (value) => _applyHsv(_hsv.withValue(value)),
+        ),
+        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Cerrar"),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _hsvSlider({
+    required String label,
+    required double value,
+    required double min,
+    required double max,
+    required Color color,
+    required ValueChanged<double> onChanged,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              "Define el color de resaltado y los colores por defecto de "
-              "las secciones, para que se vean coordinados.",
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white70),
+          SizedBox(
+            width: 90,
+            child: Text(label, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+          ),
+          Expanded(
+            child: Slider(
+              value: value,
+              min: min,
+              max: max,
+              activeColor: color,
+              onChanged: onChanged,
             ),
           ),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                _highlightColorSwatch(context, null, current),
-                for (final color in FLauncherColors.accentPalette) _highlightColorSwatch(context, color, current),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
         ],
       ),
     );
-
-    if (newValue != null && newValue.item1) {
-      await service.setHighlightColorValue(newValue.item2);
-    }
   }
 
   Widget _highlightColorSwatch(BuildContext context, Color? color, int? current) {
-    final bool selected = color?.value == current;
+    final bool selected = color?.value == current || (color == null && current == null);
     return InkWell(
       borderRadius: BorderRadius.circular(18),
-      onTap: () => Navigator.pop(context, Tuple2(true, color?.value)),
+      onTap: () => color == null ? _applyAutomatic() : _apply(color),
       child: Container(
         width: 36,
         height: 36,

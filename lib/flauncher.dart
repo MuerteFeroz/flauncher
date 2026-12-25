@@ -26,6 +26,7 @@ import 'package:flauncher/widgets/category_row.dart';
 import 'package:flauncher/widgets/featured_banner.dart';
 import 'package:flauncher/widgets/launcher_alternative_view.dart';
 import 'package:flauncher/widgets/focus_aware_app_bar.dart';
+import 'package:flauncher/widgets/tv_channels_section.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flauncher/l10n/generated/app_localizations.dart';
@@ -64,6 +65,7 @@ class FLauncher extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           FeaturedBanner(appsService: appsService),
+                          TvChannelsSection(appsService: appsService),
                           _sections(appsService.launcherSections),
                         ],
                       ),

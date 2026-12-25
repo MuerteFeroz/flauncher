@@ -58,6 +58,8 @@ public class MainActivity extends FlutterActivity
     private final String APPS_EVENT_CHANNEL = "me.efesser.flauncher/event_apps";
     private final String NETWORK_EVENT_CHANNEL = "me.efesser.flauncher/event_network";
 
+    private final ExecutorService tvChannelsExecutor = Executors.newCachedThreadPool();
+
     @Override
     public void configureFlutterEngine(@NonNull FlutterEngine flutterEngine)
     {
@@ -81,6 +83,10 @@ public class MainActivity extends FlutterActivity
                 case "checkForGetContentAvailability" -> result.success(checkForGetContentAvailability());
                 case "startAmbientMode" -> result.success(startAmbientMode());
                 case "getActiveNetworkInformation" -> result.success(getActiveNetworkInformation());
+                case "getTvChannels" -> getTvChannelsAsync(result);
+                case "getWatchNextPrograms" -> getWatchNextProgramsAsync(result);
+                case "getProgramPoster" -> getProgramPosterAsync(call.arguments(), result);
+                case "launchProgram" -> result.success(launchProgram(call.arguments()));
                 default -> throw new IllegalArgumentException();
             }
         });
@@ -361,6 +367,44 @@ public class MainActivity extends FlutterActivity
             //noinspection deprecation
             return NetworkUtils.getNetworkInformation(this, connectivityManager.getActiveNetworkInfo());
         }
+    }
+
+    private void getTvChannelsAsync(MethodChannel.Result result) {
+        tvChannelsExecutor.submit(() -> {
+            List<Map<String, Serializable>> channels = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    ? TvChannelsHelper.getChannels(this)
+                    : new ArrayList<>();
+            runOnUiThread(() -> result.success(channels));
+        });
+    }
+
+    private void getWatchNextProgramsAsync(MethodChannel.Result result) {
+        tvChannelsExecutor.submit(() -> {
+            List<Map<String, Serializable>> programs = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    ? TvChannelsHelper.getWatchNextPrograms(this)
+                    : new ArrayList<>();
+            runOnUiThread(() -> result.success(programs));
+        });
+    }
+
+    private void getProgramPosterAsync(String posterArtUri, MethodChannel.Result result) {
+        tvChannelsExecutor.submit(() -> {
+            byte[] bytes = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    ? TvChannelsHelper.loadPoster(this, posterArtUri)
+                    : new byte[0];
+            runOnUiThread(() -> result.success(bytes));
+        });
+    }
+
+    private boolean launchProgram(String intentUri) {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                && TvChannelsHelper.launchProgram(this, intentUri);
+    }
+
+    @Override
+    protected void onDestroy() {
+        tvChannelsExecutor.shutdown();
+        super.onDestroy();
     }
 
     private boolean tryStartActivity(Intent intent)

@@ -30,6 +30,7 @@ import 'package:tuple/tuple.dart';
 
 import '../models/app.dart';
 import '../models/category.dart';
+import '../models/tv_channel.dart';
 
 class AppsService extends ChangeNotifier
 {
@@ -282,6 +283,44 @@ class AppsService extends ChangeNotifier
   Future<bool> isDefaultLauncher() => _fLauncherChannel.isDefaultLauncher();
 
   Future<void> startAmbientMode() => _fLauncherChannel.startAmbientMode();
+
+  Future<List<TvChannel>> getTvChannels() async {
+    try {
+      List<Map<dynamic, dynamic>> channels = await _fLauncherChannel.getTvChannels();
+      return channels.map(TvChannel.fromMap).toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<List<TvProgram>> getWatchNextPrograms() async {
+    try {
+      List<Map<dynamic, dynamic>> programs = await _fLauncherChannel.getWatchNextPrograms();
+      return programs.map(TvProgram.fromMap).toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<Uint8List> getProgramPoster(String? posterArtUri) async {
+    if (posterArtUri == null || posterArtUri.isEmpty) {
+      return Uint8List(0);
+    }
+    try {
+      return await _fLauncherChannel.getProgramPoster(posterArtUri);
+    } catch (_) {
+      return Uint8List(0);
+    }
+  }
+
+  Future<void> launchProgram(TvProgram program) async {
+    if (program.intentUri == null || program.intentUri!.isEmpty) {
+      return;
+    }
+    try {
+      await _fLauncherChannel.launchProgram(program.intentUri!);
+    } catch (_) {}
+  }
 
   Future<void> addToCategory(App app, Category category, {bool shouldNotifyListeners = true}) async {
     int index = await _database.nextAppCategoryOrder(category.id) ?? 0;
