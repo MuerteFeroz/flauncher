@@ -1,4 +1,5 @@
 import 'package:flauncher/providers/settings_service.dart';
+import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
 import 'package:flauncher/widgets/settings/launcher_sections_panel_page.dart';
 import 'package:flauncher/widgets/settings/settings_panel.dart';
 import 'package:flutter/material.dart';
@@ -60,9 +61,7 @@ class _EmptyCategoryCardState extends State<_EmptyCategoryCard> {
           color: _hasFocus ? accent : Colors.white.withOpacity(0.12),
           width: _hasFocus ? 2 : 1,
         ),
-        boxShadow: _hasFocus
-            ? [BoxShadow(color: accent.withOpacity(0.4), blurRadius: 18, spreadRadius: 1)]
-            : null,
+        boxShadow: FProFocusGlow.of(active: _hasFocus, color: accent, blurRadius: 18, opacity: 0.4),
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(

@@ -19,6 +19,7 @@
 import 'package:flauncher/app_colors.dart';
 import 'package:flauncher/custom_traversal_policy.dart';
 import 'package:flauncher/providers/settings_service.dart';
+import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
@@ -234,9 +235,7 @@ class _ColorSwatchState extends State<_ColorSwatch> {
                 : (_hasFocus ? Colors.white : Colors.transparent),
             width: widget.selected ? 3 : 2,
           ),
-          boxShadow: _hasFocus
-              ? [BoxShadow(color: displayColor.withOpacity(0.85), blurRadius: 16, spreadRadius: 2)]
-              : null,
+          boxShadow: FProFocusGlow.of(active: _hasFocus, color: displayColor, blurRadius: 16, spreadRadius: 2, opacity: 0.85),
         ),
         child: widget.color == null
             ? const Icon(Symbols.auto_awesome_rounded, size: 16, color: Colors.black)
@@ -329,9 +328,7 @@ class _TvSliderRowState extends State<_TvSliderRow> {
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: hasFocus ? widget.color : Colors.transparent, width: 2),
             color: hasFocus ? Colors.white.withOpacity(0.06) : Colors.transparent,
-            boxShadow: hasFocus
-                ? [BoxShadow(color: widget.color.withOpacity(0.45), blurRadius: 14, spreadRadius: 1)]
-                : null,
+            boxShadow: FProFocusGlow.of(active: hasFocus, color: widget.color),
           ),
           child: Row(
             children: [
@@ -376,9 +373,7 @@ class _TvSliderRowState extends State<_TvSliderRow> {
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: widget.color,
-                                boxShadow: hasFocus
-                                    ? [BoxShadow(color: widget.color.withOpacity(0.7), blurRadius: 8, spreadRadius: 1)]
-                                    : null,
+                                boxShadow: FProFocusGlow.of(active: hasFocus, color: widget.color, blurRadius: 8, opacity: 0.7),
                               ),
                             ),
                           ),

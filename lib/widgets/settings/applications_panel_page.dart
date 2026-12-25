@@ -23,6 +23,7 @@ import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/add_to_category_dialog.dart';
 import 'package:flauncher/widgets/application_info_panel.dart';
 import 'package:flauncher/widgets/ensure_visible.dart';
+import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
@@ -268,9 +269,7 @@ class _SettingsIconActionButtonState extends State<_SettingsIconActionButton> {
             color: accent.withOpacity(_hasFocus ? 0.3 : 0.14),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: _hasFocus ? accent : Colors.transparent, width: 2),
-            boxShadow: _hasFocus
-                ? [BoxShadow(color: accent.withOpacity(0.45), blurRadius: 14, spreadRadius: 1)]
-                : null,
+            boxShadow: FProFocusGlow.of(active: _hasFocus, color: accent),
           ),
           child: Icon(widget.icon, color: accent, size: 20),
         ),

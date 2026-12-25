@@ -23,6 +23,7 @@ import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/category_header.dart';
 import 'package:flauncher/widgets/confirm_dialog.dart';
+import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
@@ -355,9 +356,7 @@ class _HeaderIconButtonState extends State<_HeaderIconButton> {
             // Ajustes (tarjetas de campo, chips, botones): antes este botón
             // solo cambiaba de borde al enfocarse, sin el resplandor que sí
             // tienen todos los demás, y se sentía "menos" enfocado que ellos.
-            boxShadow: _hasFocus
-                ? [BoxShadow(color: accent.withOpacity(0.45), blurRadius: 14, spreadRadius: 1)]
-                : null,
+            boxShadow: FProFocusGlow.of(active: _hasFocus, color: accent),
           ),
           child: Icon(widget.icon, color: accent, size: 20),
         ),
@@ -991,9 +990,7 @@ class _ChipOptionButtonState<T> extends State<_ChipOptionButton<T>> {
             color: widget.selected ? accent : (_hasFocus ? Colors.white : Colors.white.withOpacity(0.12)),
             width: widget.selected ? 1.4 : (_hasFocus ? 2 : 1),
           ),
-          boxShadow: _hasFocus
-              ? [BoxShadow(color: accent.withOpacity(0.5), blurRadius: 14, spreadRadius: 1)]
-              : null,
+          boxShadow: FProFocusGlow.of(active: _hasFocus, color: accent, opacity: 0.5),
         ),
         child: Text(
           widget.option.label,
@@ -1082,9 +1079,7 @@ class _LayoutOptionCardState extends State<_LayoutOptionCard> {
             color: widget.selected ? accent : (_hasFocus ? Colors.white : Colors.white.withOpacity(0.12)),
             width: widget.selected ? 1.4 : (_hasFocus ? 2 : 1),
           ),
-          boxShadow: _hasFocus
-              ? [BoxShadow(color: accent.withOpacity(0.5), blurRadius: 14, spreadRadius: 1)]
-              : null,
+          boxShadow: FProFocusGlow.of(active: _hasFocus, color: accent, opacity: 0.5),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1348,9 +1343,7 @@ class _ProActionButtonState extends State<_ProActionButton> {
                   : (widget.filled ? Colors.transparent : Colors.white.withOpacity(0.18)),
               width: 2,
             ),
-            boxShadow: _hasFocus
-                ? [BoxShadow(color: widget.color.withOpacity(0.55), blurRadius: 18, spreadRadius: 1)]
-                : [],
+            boxShadow: FProFocusGlow.of(active: _hasFocus, color: widget.color, blurRadius: 18, opacity: 0.55),
           ),
           alignment: Alignment.center,
           child: Text(
@@ -1423,9 +1416,7 @@ class _FormCardTileState extends State<_FormCardTile> {
               color: _hasFocus ? accent : Colors.transparent,
               width: _hasFocus ? 2 : 1,
             ),
-            boxShadow: _hasFocus
-                ? [BoxShadow(color: accent.withOpacity(0.45), blurRadius: 18, spreadRadius: 1)]
-                : null,
+            boxShadow: FProFocusGlow.of(active: _hasFocus, color: accent, blurRadius: 18),
           ),
           child: Material(
             type: MaterialType.transparency,
@@ -1486,9 +1477,7 @@ class _ColorSwatchButtonState extends State<_ColorSwatchButton> {
             color: widget.selected ? Colors.white : (_hasFocus ? Colors.white : Colors.transparent),
             width: widget.selected ? 3 : 2,
           ),
-          boxShadow: _hasFocus
-              ? [BoxShadow(color: widget.displayColor.withOpacity(0.85), blurRadius: 14, spreadRadius: 2)]
-              : null,
+          boxShadow: FProFocusGlow.of(active: _hasFocus, color: widget.displayColor, spreadRadius: 2, opacity: 0.85),
         ),
         child: widget.color == null
             ? Icon(Symbols.auto_awesome_rounded, size: 16, color: Colors.white.withOpacity(0.85))

@@ -21,6 +21,7 @@ import 'dart:typed_data';
 import 'package:flauncher/models/tv_channel.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
+import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -198,9 +199,7 @@ class _TvProgramCardState extends State<_TvProgramCard> {
                 color: highlighted ? accent : Colors.transparent,
                 width: 3,
               ),
-              boxShadow: highlighted
-                  ? [BoxShadow(color: accent.withOpacity(0.6), blurRadius: 16, spreadRadius: 1)]
-                  : null,
+              boxShadow: FProFocusGlow.of(active: highlighted, color: accent, blurRadius: 16, opacity: 0.6),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(9),

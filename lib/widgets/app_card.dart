@@ -25,6 +25,7 @@ import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/application_info_panel.dart';
 import 'package:flauncher/widgets/category_header.dart';
 import 'package:flauncher/widgets/focus_keyboard_listener.dart';
+import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
@@ -118,9 +119,7 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
             // tarjeta.
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
-              boxShadow: shouldHighlight
-                  ? [BoxShadow(color: accent.withOpacity(0.55), blurRadius: 22, spreadRadius: 2)]
-                  : const [],
+              boxShadow: FProFocusGlow.of(active: shouldHighlight, color: accent, blurRadius: 22, spreadRadius: 2, opacity: 0.55),
             ),
             child: Material(
               borderRadius: BorderRadius.circular(8),

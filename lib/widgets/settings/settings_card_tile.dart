@@ -1,4 +1,5 @@
 import 'package:flauncher/providers/settings_service.dart';
+import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
@@ -74,9 +75,7 @@ class _SettingsCardTileState extends State<SettingsCardTile> {
                 color: highlighted ? accent : Colors.white.withOpacity(0.07),
                 width: highlighted ? 2 : 1,
               ),
-              boxShadow: highlighted
-                  ? [BoxShadow(color: accent.withOpacity(0.45), blurRadius: 18, spreadRadius: 1)]
-                  : null,
+              boxShadow: FProFocusGlow.of(active: highlighted, color: accent, blurRadius: 18),
             ),
             child: Row(
               children: [

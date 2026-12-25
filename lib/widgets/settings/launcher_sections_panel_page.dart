@@ -19,6 +19,7 @@
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/ensure_visible.dart';
+import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
 import 'package:flauncher/widgets/settings/launcher_section_panel_page.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -176,9 +177,7 @@ class _SectionIconActionButtonState extends State<_SectionIconActionButton> {
             // Mismo resplandor que el resto de los controles enfocables de
             // Ajustes (tarjetas de campo, chips, botones), para que este
             // botón no se sienta "menos" enfocado que ellos.
-            boxShadow: _hasFocus && enabled
-                ? [BoxShadow(color: accent.withOpacity(0.45), blurRadius: 14, spreadRadius: 1)]
-                : null,
+            boxShadow: FProFocusGlow.of(active: _hasFocus && enabled, color: accent),
           ),
           child: Icon(widget.icon, color: enabled ? accent : Colors.white24, size: 20),
         ),

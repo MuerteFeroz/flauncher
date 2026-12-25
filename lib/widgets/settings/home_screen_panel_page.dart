@@ -18,6 +18,7 @@
 
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
+import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
 import 'package:flauncher/widgets/settings/settings_segmented_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -177,9 +178,7 @@ class _DarkeningSliderTileState extends State<_DarkeningSliderTile> {
               color: hasFocus ? accent : Colors.white.withOpacity(0.07),
               width: hasFocus ? 2 : 1,
             ),
-            boxShadow: hasFocus
-                ? [BoxShadow(color: accent.withOpacity(0.45), blurRadius: 18, spreadRadius: 1)]
-                : null,
+            boxShadow: FProFocusGlow.of(active: hasFocus, color: accent, blurRadius: 18),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,9 +248,7 @@ class _DarkeningSliderTileState extends State<_DarkeningSliderTile> {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: accent,
-                              boxShadow: hasFocus
-                                  ? [BoxShadow(color: accent.withOpacity(0.7), blurRadius: 8, spreadRadius: 1)]
-                                  : null,
+                              boxShadow: FProFocusGlow.of(active: hasFocus, color: accent, blurRadius: 8, opacity: 0.7),
                             ),
                           ),
                         ),
