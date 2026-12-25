@@ -18,6 +18,7 @@
 
 import 'dart:async';
 
+import 'package:flauncher/app_colors.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/widgets/category_header.dart';
 import 'package:flutter/material.dart';
@@ -27,18 +28,7 @@ import 'package:flauncher/l10n/generated/app_localizations.dart';
 
 import '../../models/category.dart';
 
-const List<Color> _categoryColorPalette = [
-  Color(0xFFF5A623), // ámbar
-  Color(0xFF00E5C7), // cian
-  Color(0xFF5B6EF5), // azul-violeta
-  Color(0xFF2ECC71), // verde esmeralda
-  Color(0xFF7C8699), // gris pizarra
-  Color(0xFFE74C3C), // rojo
-  Color(0xFFE91E8C), // rosa
-  Color(0xFF9B59B6), // púrpura
-  Color(0xFF3498DB), // azul cielo
-  Color(0xFFFF8A00), // naranja
-];
+const List<Color> _categoryColorPalette = FLauncherColors.accentPalette;
 
 class _SettingsState extends ChangeNotifier
 {

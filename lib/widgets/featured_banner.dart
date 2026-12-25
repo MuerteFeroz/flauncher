@@ -2,11 +2,12 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flauncher/providers/apps_service.dart';
+import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/focus_keyboard_listener.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
-import '../app_colors.dart';
 import '../models/app.dart';
 import '../models/category.dart';
 
@@ -187,6 +188,7 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
         onPressed: (key) => _onPressed(key),
         builder: (context) {
           final bool highlighted = _hasFocus && FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+          final Color highlightColor = context.select<SettingsService, Color>((s) => s.highlightColor);
 
           return InkWell(
             focusColor: Colors.transparent,
@@ -198,9 +200,9 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
               curve: Curves.easeInOut,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
-                border: highlighted ? Border.all(color: FLauncherColors.amber, width: 3) : null,
+                border: highlighted ? Border.all(color: highlightColor, width: 3) : null,
                 boxShadow: highlighted
-                    ? const [BoxShadow(color: Color(0x99F5A623), blurRadius: 16, spreadRadius: 1)]
+                    ? [BoxShadow(color: highlightColor.withOpacity(0.6), blurRadius: 16, spreadRadius: 1)]
                     : null,
               ),
               child: ClipRRect(

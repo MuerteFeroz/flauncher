@@ -18,7 +18,6 @@
 
 import 'dart:async';
 
-import 'package:flauncher/app_colors.dart';
 import 'package:flauncher/app_image_type.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
@@ -135,23 +134,28 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
                       child: Container(color: Colors.black),
                     ),
                   ),
-                  Selector<SettingsService, bool>(
-                    selector: (_, settingsService) => settingsService.appHighlightAnimationEnabled && shouldHighlight,
-                    builder: (context, highlight, _) {
+                  Selector<SettingsService, Tuple2<bool, Color>>(
+                    selector: (_, settingsService) => Tuple2(
+                      settingsService.appHighlightAnimationEnabled && shouldHighlight,
+                      settingsService.highlightColor,
+                    ),
+                    builder: (context, data, _) {
+                      final highlight = data.item1;
+                      final color = data.item2;
                       return IgnorePointer(
                         child: AnimatedOpacity(
                           duration: const Duration(milliseconds: 220),
                           curve: Curves.easeOut,
                           opacity: highlight ? 1 : 0,
                           child: Container(
-                            decoration: const BoxDecoration(
-                              borderRadius: BorderRadius.all(Radius.circular(8)),
+                            decoration: BoxDecoration(
+                              borderRadius: const BorderRadius.all(Radius.circular(8)),
                               border: Border.fromBorderSide(
-                                BorderSide(color: FLauncherColors.amber, width: 3),
+                                BorderSide(color: color, width: 3),
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Color(0x99F5A623),
+                                  color: color.withOpacity(0.6),
                                   blurRadius: 16,
                                   spreadRadius: 1,
                                 ),

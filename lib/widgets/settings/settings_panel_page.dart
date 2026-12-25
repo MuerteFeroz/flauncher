@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'package:flauncher/app_colors.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/ensure_visible.dart';
@@ -132,6 +133,16 @@ class SettingsPanelPage extends StatelessWidget {
                     title: Text(localizations.appCardHighlightAnimation, style: Theme.of(context).textTheme.bodyMedium),
                     secondary: Icon(Icons.filter_center_focus),
                   ),
+                  TextButton(
+                    child: Row(
+                      children: [
+                        Icon(Icons.palette_outlined, color: settingsService.highlightColor),
+                        Container(width: 8),
+                        Text("Color de resaltado", style: Theme.of(context).textTheme.bodyMedium),
+                      ],
+                    ),
+                    onPressed: () async => await _highlightColorDialog(context),
+                  ),
                   RoundedSwitchListTile(
                     value: settingsService.appKeyClickEnabled,
                     onChanged: (value) => settingsService.setAppKeyClickEnabled(value),
@@ -213,5 +224,57 @@ class SettingsPanelPage extends StatelessWidget {
     if (formatTuple != null) {
       await service.setDateTimeFormat(formatTuple.item1, formatTuple.item2);
     }
+  }
+
+  Future<void> _highlightColorDialog(BuildContext context) async {
+    SettingsService service = context.read<SettingsService>();
+    final current = service.highlightColorValue;
+
+    final newValue = await showDialog<Tuple2<bool, int?>>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: const Text("Color de resaltado"),
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                _highlightColorSwatch(context, null, current),
+                for (final color in FLauncherColors.accentPalette) _highlightColorSwatch(context, color, current),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    );
+
+    if (newValue != null && newValue.item1) {
+      await service.setHighlightColorValue(newValue.item2);
+    }
+  }
+
+  Widget _highlightColorSwatch(BuildContext context, Color? color, int? current) {
+    final bool selected = color?.value == current;
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: () => Navigator.pop(context, Tuple2(true, color?.value)),
+      child: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: color ?? FLauncherColors.amber,
+          border: selected ? Border.all(color: Colors.white, width: 3) : null,
+        ),
+        child: color == null
+            ? const Icon(Icons.auto_awesome, size: 16, color: Colors.black)
+            : selected
+                ? const Icon(Icons.check, size: 18, color: Colors.white)
+                : null,
+      ),
+    );
   }
 }

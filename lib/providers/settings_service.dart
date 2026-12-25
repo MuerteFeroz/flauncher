@@ -17,12 +17,15 @@
  */
 
 import 'dart:async';
+import 'dart:ui';
 
+import 'package:flauncher/app_colors.dart';
 import 'package:flauncher/widgets/settings/back_button_actions.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _appHighlightAnimationEnabledKey = "app_highlight_animation_enabled";
+const _highlightColorValueKey = "highlight_color_value";
 const _appKeyClickEnabledKey = "app_key_click_enabled";
 const _autoHideAppBar = "auto_hide_app_bar";
 const _gradientUuidKey = "gradient_uuid";
@@ -40,6 +43,11 @@ class SettingsService extends ChangeNotifier {
 
 
   bool get appHighlightAnimationEnabled => _sharedPreferences.getBool(_appHighlightAnimationEnabledKey) ?? true;
+
+  int? get highlightColorValue => _sharedPreferences.getInt(_highlightColorValueKey);
+
+  Color get highlightColor =>
+      highlightColorValue == null ? FLauncherColors.amber : Color(highlightColorValue!);
 
   bool get appKeyClickEnabled => _sharedPreferences.getBool(_appKeyClickEnabledKey) ?? true;
 
@@ -70,6 +78,15 @@ class SettingsService extends ChangeNotifier {
 
   Future<void> setAppHighlightAnimationEnabled(bool value) async {
     return set(_appHighlightAnimationEnabledKey, value);
+  }
+
+  Future<void> setHighlightColorValue(int? value) async {
+    if (value == null) {
+      await _sharedPreferences.remove(_highlightColorValueKey);
+    } else {
+      await _sharedPreferences.setInt(_highlightColorValueKey, value);
+    }
+    notifyListeners();
   }
 
   Future<void> setAppKeyClickEnabled(bool value) async {
