@@ -203,7 +203,8 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
             return Ink.image(image: tuple.item2, fit: BoxFit.cover);
           }
           else {
-            final Color accent = CategoryHeader.accentFor(widget.category);
+            final Color themeAccent = context.select<SettingsService, Color>((s) => s.highlightColor);
+            final Color accent = CategoryHeader.accentFor(widget.category, themeAccent: themeAccent);
 
             return Ink(
               decoration: BoxDecoration(

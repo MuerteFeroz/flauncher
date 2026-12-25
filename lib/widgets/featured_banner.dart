@@ -233,7 +233,10 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
                             gradient: LinearGradient(
                               begin: Alignment.centerLeft,
                               end: Alignment.centerRight,
-                              colors: [Colors.black.withOpacity(0.6), Colors.transparent],
+                              colors: [
+                                Color.lerp(Colors.black, highlightColor, 0.18)!.withOpacity(0.65),
+                                Colors.transparent,
+                              ],
                               stops: const [0.0, 0.65],
                             ),
                           ),
@@ -245,7 +248,10 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
                             gradient: LinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
-                              colors: [Colors.transparent, Colors.black.withOpacity(0.65)],
+                              colors: [
+                                Colors.transparent,
+                                Color.lerp(Colors.black, highlightColor, 0.18)!.withOpacity(0.7),
+                              ],
                               stops: const [0.5, 1.0],
                             ),
                           ),
@@ -262,7 +268,7 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
                             Text(
                               "DESTACADO",
                               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                color: Colors.white70,
+                                color: Color.lerp(Colors.white, highlightColor, 0.5),
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: 2,
                               ),
@@ -288,12 +294,12 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.play_arrow_rounded, color: Colors.black, size: 18),
+                                  Icon(Icons.play_arrow_rounded, color: Color.lerp(Colors.black, highlightColor, 0.65), size: 18),
                                   const SizedBox(width: 6),
                                   Text(
                                     "Abrir",
                                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                                      color: Colors.black,
+                                      color: Color.lerp(Colors.black, highlightColor, 0.65),
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -315,7 +321,7 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
                                   width: i == _index ? 18 : 6,
                                   height: 6,
                                   decoration: BoxDecoration(
-                                    color: i == _index ? Colors.white : Colors.white38,
+                                    color: i == _index ? Color.lerp(Colors.white, highlightColor, 0.4) : Colors.white38,
                                     borderRadius: BorderRadius.circular(3),
                                   ),
                                 ),

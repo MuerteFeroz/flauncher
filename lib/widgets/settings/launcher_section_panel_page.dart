@@ -20,6 +20,7 @@ import 'dart:async';
 
 import 'package:flauncher/app_colors.dart';
 import 'package:flauncher/providers/apps_service.dart';
+import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/category_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -537,7 +538,11 @@ class _CategorySettingsState extends State<_CategorySettings>
 
   Widget _colorSwatch(Color? color) {
     final bool selected = _color?.value == color?.value;
-    final Color displayColor = color ?? CategoryHeader.defaultAccentByName[_name] ?? const Color(0xFF00E5C7);
+    final Color themeAccent = context.read<SettingsService>().highlightColor;
+    final Color displayColor = color ??
+        FLauncherColors.themeDefaultAccents(themeAccent)[_name] ??
+        CategoryHeader.defaultAccentByName[_name] ??
+        const Color(0xFF00E5C7);
 
     return InkWell(
       borderRadius: BorderRadius.circular(20),

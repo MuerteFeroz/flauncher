@@ -15,7 +15,7 @@ class FLauncherColors {
   static const Color categoryGames = Color(0xFF2ECC71);
   static const Color categoryTools = Color(0xFF7C8699);
 
-  /// Paleta compartida por los selectores de color (categorías, resaltado de foco).
+  /// Paleta compartida por los selectores de color (categorías, tema de la app).
   static const List<Color> accentPalette = [
     Color(0xFFF5A623), // ámbar
     Color(0xFF00E5C7), // cian
@@ -28,4 +28,21 @@ class FLauncherColors {
     Color(0xFF3498DB), // azul cielo
     Color(0xFFFF8A00), // naranja
   ];
+
+  /// Rota el matiz de [color] en [degrees] grados, preservando saturación y brillo.
+  static Color shiftHue(Color color, double degrees) {
+    final hsv = HSVColor.fromColor(color);
+    final shifted = (hsv.hue + degrees) % 360;
+    return hsv.withHue(shifted < 0 ? shifted + 360 : shifted).toColor();
+  }
+
+  /// Colores de categoría por defecto derivados de un único acento de tema,
+  /// para que el resaltado de foco, las tarjetas y los encabezados de
+  /// categoría (sin color propio) se vean como un conjunto coordinado.
+  static Map<String, Color> themeDefaultAccents(Color themeAccent) => {
+    "Favoritos": themeAccent,
+    "Streaming": shiftHue(themeAccent, 40),
+    "Juegos": shiftHue(themeAccent, 110),
+    "Herramientas": shiftHue(themeAccent, 200),
+  };
 }

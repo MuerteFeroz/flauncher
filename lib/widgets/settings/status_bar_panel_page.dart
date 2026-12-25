@@ -16,12 +16,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import 'package:flauncher/widgets/rounded_switch_list_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flauncher/l10n/generated/app_localizations.dart';
 
 import '../../providers/settings_service.dart';
+import 'settings_card_tile.dart';
 
 class StatusBarPanelPage extends StatelessWidget {
   static const String routeName = "status_bar_panel";
@@ -34,31 +34,49 @@ class StatusBarPanelPage extends StatelessWidget {
     return Column(
         children: [
           Text(localizations.statusBar, style: Theme.of(context).textTheme.titleLarge),
-          Divider(),
-          RoundedSwitchListTile(
-            autofocus: true,
-            value: settingsService.autoHideAppBarEnabled,
-            onChanged: (value) => settingsService.setAutoHideAppBarEnabled(value),
-            title: Text(localizations.autoHideAppBar, style: Theme.of(context).textTheme.bodyMedium),
-            secondary: Icon(Icons.visibility_off_outlined),
-          ),
-          Divider(),
-          Text(
-            localizations.titleStatusBarSettingsPage,
-            textAlign: TextAlign.start
-          ),
-          SizedBox(height: 8, width: 0),
-          RoundedSwitchListTile(
-            value: settingsService.showDateInStatusBar,
-            onChanged: (value) => settingsService.setShowDateInStatusBar(value),
-            title: Text(localizations.date),
-            secondary: Icon(Icons.calendar_today_outlined)
-          ),
-          RoundedSwitchListTile(
-            value: settingsService.showTimeInStatusBar,
-            onChanged: (value) => settingsService.setShowTimeInStatusBar(value),
-            title: Text(localizations.time),
-            secondary: Icon(Icons.watch_later_outlined)
+          const Divider(),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  SettingsSwitchTile(
+                    autofocus: true,
+                    icon: Icons.visibility_off_outlined,
+                    title: localizations.autoHideAppBar,
+                    subtitle: "Ocultar la barra superior cuando no se usa",
+                    value: settingsService.autoHideAppBarEnabled,
+                    onChanged: (value) => settingsService.setAutoHideAppBarEnabled(value),
+                  ),
+                  const Divider(),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        localizations.titleStatusBarSettingsPage,
+                        textAlign: TextAlign.start,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white60),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  SettingsSwitchTile(
+                    icon: Icons.calendar_today_outlined,
+                    title: localizations.date,
+                    subtitle: "Mostrar la fecha en la barra superior",
+                    value: settingsService.showDateInStatusBar,
+                    onChanged: (value) => settingsService.setShowDateInStatusBar(value),
+                  ),
+                  SettingsSwitchTile(
+                    icon: Icons.watch_later_outlined,
+                    title: localizations.time,
+                    subtitle: "Mostrar la hora en la barra superior",
+                    value: settingsService.showTimeInStatusBar,
+                    onChanged: (value) => settingsService.setShowTimeInStatusBar(value),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       );

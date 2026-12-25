@@ -1,5 +1,7 @@
 import 'package:flauncher/app_colors.dart';
+import 'package:flauncher/providers/settings_service.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/category.dart';
 
@@ -10,6 +12,8 @@ class CategoryHeader extends StatelessWidget {
 
   const CategoryHeader({super.key, required this.category});
 
+  /// Colores de categoría por defecto (sin acento de tema): se usan sólo
+  /// como último respaldo, por ejemplo en vistas sin acceso a Settings.
   static const Map<String, Color> defaultAccentByName = {
     "Favoritos": FLauncherColors.amber,
     "Streaming": FLauncherColors.categoryStreaming,
@@ -17,12 +21,16 @@ class CategoryHeader extends StatelessWidget {
     "Herramientas": FLauncherColors.categoryTools,
   };
 
-  static Color accentFor(Category category) =>
-      category.color ?? defaultAccentByName[category.name] ?? FLauncherColors.cyan;
+  static Color accentFor(Category category, {Color? themeAccent}) =>
+      category.color ??
+      (themeAccent != null ? FLauncherColors.themeDefaultAccents(themeAccent)[category.name] : null) ??
+      defaultAccentByName[category.name] ??
+      FLauncherColors.cyan;
 
   @override
   Widget build(BuildContext context) {
-    final accent = accentFor(category);
+    final themeAccent = context.select<SettingsService, Color>((s) => s.highlightColor);
+    final accent = accentFor(category, themeAccent: themeAccent);
 
     return Padding(
       padding: const EdgeInsets.only(left: 16, bottom: 12),

@@ -32,8 +32,8 @@ import 'package:provider/provider.dart';
 import 'package:tuple/tuple.dart';
 import 'package:flauncher/l10n/generated/app_localizations.dart';
 
-import '../rounded_switch_list_tile.dart';
 import 'back_button_actions.dart';
+import 'settings_card_tile.dart';
 
 class SettingsPanelPage extends StatelessWidget {
   static const String routeName = "settings_panel";
@@ -53,117 +53,84 @@ class SettingsPanelPage extends StatelessWidget {
                 children: [
                   EnsureVisible(
                     alignment: 0.5,
-                    child: TextButton(
+                    child: SettingsNavTile(
                       autofocus: true,
-                      child: Row(
-                        children: [
-                          const Icon(Icons.apps),
-                          Container(width: 8),
-                          Text(localizations.applications, style: Theme.of(context).textTheme.bodyMedium),
-                        ],
-                      ),
+                      icon: Icons.apps,
+                      title: localizations.applications,
+                      subtitle: "Mostrar, ocultar y organizar las apps instaladas",
                       onPressed: () => Navigator.of(context).pushNamed(ApplicationsPanelPage.routeName),
                     ),
                   ),
-                  TextButton(
-                    child: Row(
-                      children: [
-                        const Icon(Icons.category),
-                        Container(width: 8),
-                        Text(localizations.launcherSections, style: Theme.of(context).textTheme.bodyMedium),
-                      ],
-                    ),
+                  SettingsNavTile(
+                    icon: Icons.category,
+                    title: localizations.launcherSections,
+                    subtitle: "Crear y editar las secciones de la pantalla principal",
                     onPressed: () => Navigator.of(context).pushNamed(LauncherSectionsPanelPage.routeName),
                   ),
-                  TextButton(
-                    child: Row(
-                      children: [
-                        const Icon(Icons.wallpaper_outlined),
-                        Container(width: 8),
-                        Text(localizations.wallpaper, style: Theme.of(context).textTheme.bodyMedium),
-                      ],
-                    ),
+                  SettingsNavTile(
+                    icon: Icons.wallpaper_outlined,
+                    title: localizations.wallpaper,
+                    subtitle: "Elegir el fondo de pantalla del launcher",
                     onPressed: () => Navigator.of(context).pushNamed(WallpaperPanelPage.routeName),
                   ),
-                  TextButton(
-                    child: Row(
-                      children: [
-                        const Icon(Icons.tips_and_updates),
-                        Container(width: 8),
-                        Text(localizations.statusBar, style: Theme.of(context).textTheme.bodyMedium),
-                      ],
-                    ),
+                  SettingsNavTile(
+                    icon: Icons.tips_and_updates,
+                    title: localizations.statusBar,
+                    subtitle: "Reloj, fecha y comportamiento de la barra superior",
                     onPressed: () => Navigator.of(context).pushNamed(StatusBarPanelPage.routeName),
                   ),
                   const Divider(),
-                  TextButton(
-                    child: Row(
-                      children: [
-                        const Icon(Icons.settings_outlined),
-                        Container(width: 8),
-                        Text(localizations.systemSettings, style: Theme.of(context).textTheme.bodyMedium),
-                      ],
-                    ),
+                  SettingsNavTile(
+                    icon: Icons.settings_outlined,
+                    title: localizations.systemSettings,
+                    subtitle: "Abrir los ajustes de Android TV",
                     onPressed: () => context.read<AppsService>().openSettings(),
                   ),
                   const Divider(),
-                  TextButton(
-                    child: Row(
-                      children: [
-                        const Icon(Icons.date_range),
-                        Container(width: 8),
-                        Text(localizations.dateAndTimeFormat, style: Theme.of(context).textTheme.bodyMedium),
-                      ],
-                    ),
+                  SettingsNavTile(
+                    icon: Icons.date_range,
+                    title: localizations.dateAndTimeFormat,
+                    subtitle: "Formato de la fecha y la hora mostradas",
                     onPressed: () async => await _dateTimeFormatDialog(context),
                   ),
-                  TextButton(
-                    child: Row(
-                      children: [
-                        const Icon(Icons.arrow_back),
-                        Container(width: 8),
-                        Text(localizations.backButtonAction, style: Theme.of(context).textTheme.bodyMedium),
-                      ],
-                    ),
+                  SettingsNavTile(
+                    icon: Icons.arrow_back,
+                    title: localizations.backButtonAction,
+                    subtitle: "Qué hace el botón 'Atrás' del mando en el inicio",
                     onPressed: () async => await _backButtonActionDialog(context),
                   ),
-                  RoundedSwitchListTile(
+                  SettingsSwitchTile(
+                    icon: Icons.filter_center_focus,
+                    title: localizations.appCardHighlightAnimation,
+                    subtitle: "Resaltar la app enfocada con el mando",
                     value: settingsService.appHighlightAnimationEnabled,
                     onChanged: (value) => settingsService.setAppHighlightAnimationEnabled(value),
-                    title: Text(localizations.appCardHighlightAnimation, style: Theme.of(context).textTheme.bodyMedium),
-                    secondary: Icon(Icons.filter_center_focus),
                   ),
-                  TextButton(
-                    child: Row(
-                      children: [
-                        Icon(Icons.palette_outlined, color: settingsService.highlightColor),
-                        Container(width: 8),
-                        Text("Color de resaltado", style: Theme.of(context).textTheme.bodyMedium),
-                      ],
-                    ),
+                  SettingsNavTile(
+                    icon: Icons.palette_outlined,
+                    title: "Tema de color",
+                    subtitle: "Color de resaltado y de las secciones por defecto",
                     onPressed: () async => await _highlightColorDialog(context),
                   ),
-                  RoundedSwitchListTile(
+                  SettingsSwitchTile(
+                    icon: Icons.notifications_active,
+                    title: localizations.appKeyClick,
+                    subtitle: "Sonido al navegar entre apps",
                     value: settingsService.appKeyClickEnabled,
                     onChanged: (value) => settingsService.setAppKeyClickEnabled(value),
-                    title: Text(localizations.appKeyClick, style: Theme.of(context).textTheme.bodyMedium),
-                    secondary: Icon(Icons.notifications_active),
                   ),
-                  RoundedSwitchListTile(
-                      value: settingsService.showCategoryTitles,
-                      onChanged: (value) => settingsService.setShowCategoryTitles(value),
-                      title: Text(localizations.showCategoryTitles, style: Theme.of(context).textTheme.bodyMedium),
-                      secondary: Icon(Icons.abc)
+                  SettingsSwitchTile(
+                    icon: Icons.abc,
+                    title: localizations.showCategoryTitles,
+                    subtitle: "Mostrar el nombre de cada sección en la pantalla principal",
+                    value: settingsService.showCategoryTitles,
+                    onChanged: (value) => settingsService.setShowCategoryTitles(value),
                   ),
                   const Divider(),
-                  TextButton(
-                    child: Row(
-                      children: [
-                        const Icon(Icons.info_outline),
-                        Container(width: 8),
-                        Text(localizations.aboutFlauncher, style: Theme.of(context).textTheme.bodyMedium),
-                      ],
-                    ),
+                  SettingsNavTile(
+                    icon: Icons.info_outline,
+                    title: localizations.aboutFlauncher,
+                    subtitle: "Versión y licencia de la aplicación",
                     onPressed: () => showDialog(
                       context: context,
                       builder: (_) => FutureBuilder<PackageInfo>(
@@ -233,8 +200,17 @@ class SettingsPanelPage extends StatelessWidget {
     final newValue = await showDialog<Tuple2<bool, int?>>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text("Color de resaltado"),
+        title: const Text("Tema de color"),
         children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              "Define el color de resaltado y los colores por defecto de "
+              "las secciones, para que se vean coordinados.",
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white70),
+            ),
+          ),
+          const SizedBox(height: 12),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Wrap(
