@@ -18,9 +18,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:tuple/tuple.dart';
 import 'package:flauncher/l10n/generated/app_localizations.dart';
 
 import '../../providers/settings_service.dart';
+import 'date_time_format_dialog.dart';
 import 'settings_card_tile.dart';
 
 class StatusBarPanelPage extends StatelessWidget {
@@ -74,11 +76,30 @@ class StatusBarPanelPage extends StatelessWidget {
                     value: settingsService.showTimeInStatusBar,
                     onChanged: (value) => settingsService.setShowTimeInStatusBar(value),
                   ),
+                  SettingsNavTile(
+                    icon: Icons.date_range,
+                    title: localizations.dateAndTimeFormat,
+                    subtitle: "Formato de la fecha y la hora mostradas",
+                    onPressed: () async => await _dateTimeFormatDialog(context),
+                  ),
                 ],
               ),
             ),
           ),
         ],
       );
+  }
+
+  Future<void> _dateTimeFormatDialog(BuildContext context) async {
+    SettingsService service = context.read<SettingsService>();
+
+    final formatTuple = await showDialog<Tuple2<String, String>>(
+        context: context,
+        builder: (_) => DateTimeFormatDialog(service.dateFormat, service.timeFormat)
+    );
+
+    if (formatTuple != null) {
+      await service.setDateTimeFormat(formatTuple.item1, formatTuple.item2);
+    }
   }
 }
