@@ -17,6 +17,7 @@
  */
 
 import 'package:flauncher/providers/apps_service.dart';
+import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/ensure_visible.dart';
 import 'package:flauncher/widgets/settings/launcher_section_panel_page.dart';
 import 'package:flutter/material.dart';
@@ -80,40 +81,44 @@ class LauncherSectionsPanelPage extends StatelessWidget
     
     return Padding(
       //key: Key(section.order.toString()),
-      padding: EdgeInsets.only(bottom: 8),
-      child: Card(
-        margin: EdgeInsets.zero,
-        child: EnsureVisible(
-          alignment: 0.5,
-          child: ListTile(
-            dense: true,
-            title: Text(title, style: Theme.of(context).textTheme.bodyMedium),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  constraints: BoxConstraints(),
-                  splashRadius: 20,
-                  icon: Icon(Icons.arrow_upward),
-                  onPressed: index > 0 ? () => _move(context, index, index - 1) : null,
+      padding: const EdgeInsets.only(bottom: 10),
+      child: EnsureVisible(
+        alignment: 0.5,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          decoration: BoxDecoration(
+            color: const Color(0xFF151922),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.white.withOpacity(0.07)),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                IconButton(
-                  constraints: BoxConstraints(),
-                  splashRadius: 20,
-                  icon: Icon(Icons.arrow_downward),
-                  onPressed: last ? null : () => _move(context, index, index + 1),
-                ),
-                IconButton(
-                  autofocus: autofocus,
-                  constraints: BoxConstraints(),
-                  splashRadius: 20,
-                  icon: Icon(Icons.settings),
-                  onPressed: () {
-                    Navigator.pushNamed(context, LauncherSectionPanelPage.routeName, arguments: index);
-                  },
-                ),
-              ],
-            ),
+              ),
+              _SectionIconActionButton(
+                icon: Icons.arrow_upward,
+                onPressed: index > 0 ? () => _move(context, index, index - 1) : null,
+              ),
+              const SizedBox(width: 8),
+              _SectionIconActionButton(
+                icon: Icons.arrow_downward,
+                onPressed: last ? null : () => _move(context, index, index + 1),
+              ),
+              const SizedBox(width: 8),
+              _SectionIconActionButton(
+                autofocus: autofocus,
+                icon: Icons.settings,
+                onPressed: () {
+                  Navigator.pushNamed(context, LauncherSectionPanelPage.routeName, arguments: index);
+                },
+              ),
+            ],
           ),
         ),
       ),
@@ -122,5 +127,55 @@ class LauncherSectionsPanelPage extends StatelessWidget
 
   Future<void> _move(BuildContext context, int oldIndex, int newIndex) async {
     await context.read<AppsService>().moveSection(oldIndex, newIndex);
+  }
+}
+
+/// Botón de ícono con el mismo estilo "pro" que el resto de Ajustes,
+/// con soporte para un estado deshabilitado (p. ej. mover arriba/abajo
+/// en el primer/último elemento de la lista).
+class _SectionIconActionButton extends StatefulWidget {
+  final IconData icon;
+  final VoidCallback? onPressed;
+  final bool autofocus;
+
+  const _SectionIconActionButton({required this.icon, required this.onPressed, this.autofocus = false});
+
+  @override
+  State<_SectionIconActionButton> createState() => _SectionIconActionButtonState();
+}
+
+class _SectionIconActionButtonState extends State<_SectionIconActionButton> {
+  bool _hasFocus = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color accent = context.select<SettingsService, Color>((s) => s.highlightColor);
+    final bool enabled = widget.onPressed != null;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        autofocus: widget.autofocus,
+        borderRadius: BorderRadius.circular(10),
+        focusColor: Colors.transparent,
+        hoverColor: Colors.transparent,
+        highlightColor: Colors.transparent,
+        splashColor: accent.withOpacity(0.15),
+        onTap: widget.onPressed,
+        onFocusChange: (focused) => setState(() => _hasFocus = focused),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          width: 40,
+          height: 40,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: accent.withOpacity(enabled ? (_hasFocus ? 0.3 : 0.14) : 0.05),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: _hasFocus && enabled ? accent : Colors.transparent, width: 2),
+          ),
+          child: Icon(widget.icon, color: enabled ? accent : Colors.white24, size: 20),
+        ),
+      ),
+    );
   }
 }

@@ -19,6 +19,7 @@
 import 'dart:typed_data';
 
 import 'package:flauncher/providers/apps_service.dart';
+import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/add_to_category_dialog.dart';
 import 'package:flauncher/widgets/application_info_panel.dart';
 import 'package:flauncher/widgets/ensure_visible.dart';
@@ -146,56 +147,61 @@ class _AppListItemState extends State<_AppListItem>
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: FutureBuilder(
-        future: _iconLoadFuture,
-        builder: (context, snapshot) {
-          Widget appIcon;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFF151922),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.white.withOpacity(0.07)),
+        ),
+        child: FutureBuilder(
+          future: _iconLoadFuture,
+          builder: (context, snapshot) {
+            Widget appIcon;
 
-          if (snapshot.hasData) {
-            appIcon = Image(image: snapshot.data!, height: 48);
-          }
-          else if (snapshot.hasError) {
-            appIcon = const Icon(Icons.warning);
-          }
-          else {
-            appIcon = const SizedBox(
-              height: 48,
-              width: 48,
-              child: Padding(
-                padding: EdgeInsets.all(8),
-                child: CircularProgressIndicator(),
-              )
-            );
-          }
+            if (snapshot.hasData) {
+              appIcon = Image(image: snapshot.data!, height: 48, width: 48);
+            }
+            else if (snapshot.hasError) {
+              appIcon = const Icon(Icons.warning);
+            }
+            else {
+              appIcon = const SizedBox(
+                height: 48,
+                width: 48,
+                child: Padding(
+                  padding: EdgeInsets.all(8),
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              );
+            }
 
-          return ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-            title: Text(
-              widget.application.name,
-              style: Theme.of(context).textTheme.bodyMedium,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            leading: appIcon,
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
+            return Row(
               children: [
-                if (!widget.application.hidden)
-                  IconButton(
-                    constraints: const BoxConstraints(),
-                    splashRadius: 20,
-                    icon: const Icon(Icons.add_box_outlined),
+                ClipRRect(borderRadius: BorderRadius.circular(8), child: appIcon),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    widget.application.name,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (!widget.application.hidden) ...[
+                  _SettingsIconActionButton(
+                    icon: Icons.add_box_outlined,
                     onPressed: () => showDialog<Category>(
                       context: context,
                       builder: (_) => AddToCategoryDialog(widget.application),
                     ),
                   ),
-                IconButton(
-                  constraints: const BoxConstraints(),
-                  splashRadius: 20,
-                  icon: const Icon(Icons.info_outline),
+                  const SizedBox(width: 8),
+                ],
+                _SettingsIconActionButton(
+                  icon: Icons.info_outline,
                   onPressed: () => showDialog(
                     context: context,
                     builder: (context) => ApplicationInfoPanel(
@@ -206,15 +212,61 @@ class _AppListItemState extends State<_AppListItem>
                   ),
                 ),
               ],
-            ),
-          );
-        },
-      )
+            );
+          },
+        ),
+      ),
     );
   }
 
   Future<ImageProvider> _loadAppIcon(AppsService service) async {
     Uint8List bytes = await service.getAppIcon(widget.application.packageName);
     return MemoryImage(bytes);
+  }
+}
+
+/// Botón de ícono con el mismo estilo "pro" (resplandor en el color de
+/// tema al enfocarlo) usado en las tarjetas de Ajustes.
+class _SettingsIconActionButton extends StatefulWidget {
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  const _SettingsIconActionButton({required this.icon, required this.onPressed});
+
+  @override
+  State<_SettingsIconActionButton> createState() => _SettingsIconActionButtonState();
+}
+
+class _SettingsIconActionButtonState extends State<_SettingsIconActionButton> {
+  bool _hasFocus = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color accent = context.select<SettingsService, Color>((s) => s.highlightColor);
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        focusColor: Colors.transparent,
+        hoverColor: Colors.transparent,
+        highlightColor: Colors.transparent,
+        splashColor: accent.withOpacity(0.15),
+        onTap: widget.onPressed,
+        onFocusChange: (focused) => setState(() => _hasFocus = focused),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          width: 40,
+          height: 40,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: accent.withOpacity(_hasFocus ? 0.3 : 0.14),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: _hasFocus ? accent : Colors.transparent, width: 2),
+          ),
+          child: Icon(widget.icon, color: accent, size: 20),
+        ),
+      ),
+    );
   }
 }

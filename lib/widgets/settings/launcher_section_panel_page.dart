@@ -733,13 +733,24 @@ class _LauncherSpacerSettingsState extends State<_LauncherSpacerSettings>
   }
 }
 
-Widget _listTile(BuildContext context, Widget title, Widget subtitle, {Widget? trailing}) => Material(
-    type: MaterialType.transparency,
-    child: ListTile(
-      dense: true,
-      minVerticalPadding: 8,
-      title: title,
-      subtitle: subtitle,
-      trailing: trailing,
-    )
+Widget _listTile(BuildContext context, Widget title, Widget subtitle, {Widget? trailing}) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFF151922),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withOpacity(0.07)),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          dense: true,
+          minVerticalPadding: 8,
+          title: title,
+          subtitle: subtitle,
+          trailing: trailing,
+        ),
+      ),
+    ),
 );
