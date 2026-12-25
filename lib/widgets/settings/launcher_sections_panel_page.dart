@@ -173,6 +173,12 @@ class _SectionIconActionButtonState extends State<_SectionIconActionButton> {
             color: accent.withOpacity(enabled ? (_hasFocus ? 0.3 : 0.14) : 0.05),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: _hasFocus && enabled ? accent : Colors.transparent, width: 2),
+            // Mismo resplandor que el resto de los controles enfocables de
+            // Ajustes (tarjetas de campo, chips, botones), para que este
+            // botón no se sienta "menos" enfocado que ellos.
+            boxShadow: _hasFocus && enabled
+                ? [BoxShadow(color: accent.withOpacity(0.45), blurRadius: 14, spreadRadius: 1)]
+                : null,
           ),
           child: Icon(widget.icon, color: enabled ? accent : Colors.white24, size: 20),
         ),

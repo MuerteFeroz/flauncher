@@ -351,6 +351,13 @@ class _HeaderIconButtonState extends State<_HeaderIconButton> {
             color: accent.withOpacity(_hasFocus ? 0.3 : 0.1),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: _hasFocus ? accent : Colors.transparent, width: 2),
+            // Mismo resplandor que el resto de los controles enfocables de
+            // Ajustes (tarjetas de campo, chips, botones): antes este botón
+            // solo cambiaba de borde al enfocarse, sin el resplandor que sí
+            // tienen todos los demás, y se sentía "menos" enfocado que ellos.
+            boxShadow: _hasFocus
+                ? [BoxShadow(color: accent.withOpacity(0.45), blurRadius: 14, spreadRadius: 1)]
+                : null,
           ),
           child: Icon(widget.icon, color: accent, size: 20),
         ),

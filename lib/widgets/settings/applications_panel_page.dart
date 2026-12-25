@@ -268,6 +268,9 @@ class _SettingsIconActionButtonState extends State<_SettingsIconActionButton> {
             color: accent.withOpacity(_hasFocus ? 0.3 : 0.14),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: _hasFocus ? accent : Colors.transparent, width: 2),
+            boxShadow: _hasFocus
+                ? [BoxShadow(color: accent.withOpacity(0.45), blurRadius: 14, spreadRadius: 1)]
+                : null,
           ),
           child: Icon(widget.icon, color: accent, size: 20),
         ),

@@ -329,6 +329,9 @@ class _TvSliderRowState extends State<_TvSliderRow> {
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: hasFocus ? widget.color : Colors.transparent, width: 2),
             color: hasFocus ? Colors.white.withOpacity(0.06) : Colors.transparent,
+            boxShadow: hasFocus
+                ? [BoxShadow(color: widget.color.withOpacity(0.45), blurRadius: 14, spreadRadius: 1)]
+                : null,
           ),
           child: Row(
             children: [
