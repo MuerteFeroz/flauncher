@@ -20,6 +20,7 @@ import 'dart:async';
 
 import 'package:flauncher/app_image_type.dart';
 import 'package:flauncher/providers/apps_service.dart';
+import 'package:flauncher/providers/focused_app_notifier.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/application_info_panel.dart';
 import 'package:flauncher/widgets/category_header.dart';
@@ -110,18 +111,21 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
                     onTap: () => _onPressed(context, LogicalKeyboardKey.enter),
                     onLongPress: () => _onLongPress(context, LogicalKeyboardKey.enter),
                     onFocusChange: (focused) {
-                      Scrollable.ensureVisible(
-                        context,
-                        // This specific alignment value is not only
-                        // to center the focused card in the row while
-                        // scrolling, but to prevent the topmost category
-                        // title to be hidden by the content above it when
-                        // scrolling from the app bar. How it relates to this,
-                        // I don't know
-                        alignment: 0.5,
-                        curve: Curves.easeInOut,
-                        duration: Duration(milliseconds: 100)
-                      );
+                      if (focused) {
+                        Scrollable.ensureVisible(
+                          context,
+                          // This specific alignment value is not only
+                          // to center the focused card in the row while
+                          // scrolling, but to prevent the topmost category
+                          // title to be hidden by the content above it when
+                          // scrolling from the app bar. How it relates to this,
+                          // I don't know
+                          alignment: 0.5,
+                          curve: Curves.easeInOut,
+                          duration: Duration(milliseconds: 100)
+                        );
+                        context.read<FocusedAppNotifier>().show(widget.application, widget.category.name);
+                      }
                     },
 
                   ),

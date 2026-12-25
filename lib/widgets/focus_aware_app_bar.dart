@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/settings_service.dart';
 import 'date_time_widget.dart';
+import 'focused_app_info_bar.dart';
 import 'network_widget.dart';
 
 class FocusAwareAppBar extends StatefulWidget implements PreferredSizeWidget
@@ -46,6 +47,8 @@ class _FocusAwareAppBarState extends State<FocusAwareAppBar>
         return widget!;
       },
       child: AppBar(
+        titleSpacing: 0,
+        title: const FocusedAppInfoBar(),
         actions: [
           IconButton(
             padding: const EdgeInsets.all(2),

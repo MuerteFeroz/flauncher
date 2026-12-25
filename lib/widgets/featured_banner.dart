@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flauncher/providers/apps_service.dart';
+import 'package:flauncher/providers/focused_app_notifier.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/focus_keyboard_listener.dart';
 import 'package:flutter/material.dart';
@@ -160,6 +161,7 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
     setState(() => _hasFocus = focused);
     _restartTimer();
     if (focused) {
+      context.read<FocusedAppNotifier>().clear();
       Scrollable.ensureVisible(
         context,
         alignment: 0.0,
