@@ -22,6 +22,7 @@ import 'package:flauncher/widgets/category_container_common.dart';
 import 'package:flauncher/widgets/category_header.dart';
 import 'package:flauncher/widgets/category_position_indicator.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../models/app.dart';
@@ -64,7 +65,7 @@ class _CategoryRowState extends State<CategoryRow> {
   // la primera tarjeta, el anclado de AppCard la desplaza un poco más hacia
   // el punto de anclaje habitual, igual que con cualquier otra tarjeta.
   late final ScrollController _scrollController =
-      ScrollController(initialScrollOffset: 8 + _leadingEdgePadding);
+      ScrollController(initialScrollOffset: kCategoryEdgeMargin + _leadingEdgePadding);
 
   // Sólo se muestran mientras una tarjeta de esta fila tiene el foco: no
   // tiene sentido mostrar "hay más aplicaciones" de forma permanente en una
@@ -88,6 +89,10 @@ class _CategoryRowState extends State<CategoryRow> {
       categoryContent = categoryContainerEmptyState(context);
     }
     else {
+      final bool showLeftIndicator = _rowHasFocus && _focusedIndex > 0;
+      final bool showRightIndicator =
+          _rowHasFocus && _focusedIndex < widget.applications.length - 1;
+
       categoryContent = Focus(
         canRequestFocus: false,
         onFocusChange: (focused) => setState(() => _rowHasFocus = focused),
@@ -99,10 +104,12 @@ class _CategoryRowState extends State<CategoryRow> {
               // tarjeta intermedia o la última también puedan desplazarse
               // hasta la posición de anclaje.
               final double trailingEdgePadding = constraints.maxWidth;
-              return ListView.custom(
+              return Stack(
+                children: [
+                  ListView.custom(
                     controller: _scrollController,
                     padding: EdgeInsets.fromLTRB(
-                        8 + _leadingEdgePadding, 8, 8 + trailingEdgePadding, 8),
+                        kCategoryEdgeMargin + _leadingEdgePadding, 8, 8 + trailingEdgePadding, 8),
                     scrollDirection: Axis.horizontal,
                     // Sin esto, la tarjeta enfocada que queda pegada al borde
                     // izquierdo de la fila (la primera, al anclarse ahí) se ve
@@ -140,7 +147,14 @@ class _CategoryRowState extends State<CategoryRow> {
                           )
                       )
                     )
-                  );
+                  ),
+                  // Se dibujan en el margen (kCategoryEdgeMargin) reservado
+                  // para el zoom de foco, nunca encima de una tarjeta: así
+                  // no tapan su logo ni su imagen.
+                  _edgeArrow(alignment: Alignment.centerLeft, visible: showLeftIndicator),
+                  _edgeArrow(alignment: Alignment.centerRight, visible: showRightIndicator),
+                ],
+              );
             }
           )
         ),
@@ -162,8 +176,6 @@ class _CategoryRowState extends State<CategoryRow> {
                       visible: _rowHasFocus,
                       focusedIndex: _focusedIndex,
                       total: widget.applications.length,
-                      canGoBack: _focusedIndex > 0,
-                      canGoForward: _focusedIndex < widget.applications.length - 1,
                     ),
                 ],
               );
@@ -174,6 +186,34 @@ class _CategoryRowState extends State<CategoryRow> {
         ),
         categoryContent
       ],
+    );
+  }
+
+  /// Flecha discreta en el margen de la fila (nunca sobre una tarjeta):
+  /// indica que hay más aplicaciones fuera de pantalla en esa dirección.
+  Widget _edgeArrow({required Alignment alignment, required bool visible}) {
+    final bool isLeft = alignment == Alignment.centerLeft;
+
+    return Positioned(
+      left: isLeft ? 0 : null,
+      right: isLeft ? null : 0,
+      top: 0,
+      bottom: 0,
+      width: kCategoryEdgeMargin,
+      child: IgnorePointer(
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 180),
+          opacity: visible ? 1 : 0,
+          child: Align(
+            alignment: alignment,
+            child: Icon(
+              isLeft ? Symbols.keyboard_arrow_left_rounded : Symbols.keyboard_arrow_right_rounded,
+              color: Colors.white60,
+              size: 22,
+            ),
+          ),
+        ),
+      ),
     );
   }
 

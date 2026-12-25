@@ -36,6 +36,16 @@ import '../models/category.dart';
 
 const _validationKeys = [LogicalKeyboardKey.select, LogicalKeyboardKey.enter, LogicalKeyboardKey.gameButtonA];
 
+// Margen que CategoryRow deja libre antes de la primera tarjeta (y que el
+// anclado de foco respeta, más abajo en este archivo). Al enfocarse, una
+// tarjeta crece un 15% (ver _scaleTransform): con un margen de solo 8px ese
+// crecimiento se sale de la pantalla por la izquierda y la tarjeta queda
+// con ese lado cortado en línea recta, en vez de con su borde redondeado.
+// Este valor debe ser mayor al excedente máximo posible: con la altura de
+// fila más alta (150, ver home_screen_panel_page.dart), una tarjeta 16:9
+// mide ~267px de ancho, y el 15% de eso son ~20px de excedente por lado.
+const double kCategoryEdgeMargin = 36;
+
 class AppCard extends StatefulWidget
 {
   final App application;
@@ -333,9 +343,16 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
       final bool isHorizontal = axisDirectionToAxis(scrollable.axisDirection) == Axis.horizontal;
       final RenderObject object = current.findRenderObject()!;
 
+      // alignment es una fracción del ancho visible del scrollable, no un
+      // valor en píxeles: para dejar siempre el mismo margen en píxeles
+      // (kCategoryEdgeMargin) sin importar el tamaño de la pantalla, hay
+      // que convertirlo dividiendo por esa extensión.
+      final double horizontalAlignment =
+          kCategoryEdgeMargin / scrollable.position.viewportDimension;
+
       scrollable.position.ensureVisible(
         object,
-        alignment: isHorizontal ? 0.0 : 0.5,
+        alignment: isHorizontal ? horizontalAlignment : 0.5,
         curve: Curves.easeInOut,
         duration: Duration(milliseconds: isHorizontal ? 220 : 100),
         targetRenderObject: targetRenderObject,
