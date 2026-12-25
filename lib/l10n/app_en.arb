@@ -1,5 +1,5 @@
 {
-    "aboutFlauncher": "About FLauncher",
+    "aboutFlauncher": "About FLauncherPro",
     "addCategory": "Add category",
     "addSection": "Add section",
     "alphabetical": "Alphabetical",
@@ -82,7 +82,7 @@
     "showCategoryTitles": "Show category titles",
     "sort": "Sort",
     "systemSettings": "System settings",
-    "textAboutDialog": "FLauncher is an open-source alternative launcher for Android TV.\nSource code available at {repoUrl}.\n\nLogo by Katie (@fureturoe), design by @FXCostanzo.",
+    "textAboutDialog": "FLauncherPro is a custom fork of FLauncher, an open-source alternative launcher for Android TV.\nOriginal source code available at {repoUrl}.\n\nOriginal logo by Katie (@fureturoe), design by @FXCostanzo.",
     "@textAboutDialog": {
         "placeholders": {
             "repoUrl": {

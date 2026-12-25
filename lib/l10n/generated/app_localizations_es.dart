@@ -9,7 +9,7 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get aboutFlauncher => 'Acerca de FLauncher';
+  String get aboutFlauncher => 'Acerca de FLauncherPro';
 
   @override
   String get addCategory => 'Agregar categoría';
@@ -194,7 +194,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String textAboutDialog(String repoUrl) {
-    return 'FLauncher es un lanzador de aplicaciones alternativo de código abierto para Android TV.\nCódigo fuente disponible en $repoUrl.\n\nLogo creado por Katie (@fureturoe) y diseño por @FXCostanzo.';
+    return 'FLauncherPro es un fork personalizado de FLauncher, un lanzador de aplicaciones alternativo de código abierto para Android TV.\nCódigo fuente original disponible en $repoUrl.\n\nLogo original creado por Katie (@fureturoe) y diseño por @FXCostanzo.';
   }
 
   @override

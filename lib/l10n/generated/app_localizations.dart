@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutFlauncher.
   ///
   /// In en, this message translates to:
-  /// **'About FLauncher'**
+  /// **'About FLauncherPro'**
   String get aboutFlauncher;
 
   /// No description provided for @addCategory.
@@ -443,7 +443,7 @@ abstract class AppLocalizations {
   /// No description provided for @textAboutDialog.
   ///
   /// In en, this message translates to:
-  /// **'FLauncher is an open-source alternative launcher for Android TV.\nSource code available at {repoUrl}.\n\nLogo by Katie (@fureturoe), design by @FXCostanzo.'**
+  /// **'FLauncherPro is a custom fork of FLauncher, an open-source alternative launcher for Android TV.\nOriginal source code available at {repoUrl}.\n\nOriginal logo by Katie (@fureturoe), design by @FXCostanzo.'**
   String textAboutDialog(String repoUrl);
 
   /// No description provided for @textEmptyCategory.
