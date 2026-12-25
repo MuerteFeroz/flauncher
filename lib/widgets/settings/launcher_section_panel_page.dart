@@ -594,6 +594,7 @@ class _CategorySettingsState extends State<_CategorySettings>
             accent: previewAccent,
             type: _categoryType,
             columnsCount: _columnsCount,
+            rowHeight: _rowHeight,
           ),
         ),
       ]
@@ -1169,17 +1170,25 @@ class _CategoryPreview extends StatelessWidget {
   final Color accent;
   final CategoryType type;
   final int columnsCount;
+  final int rowHeight;
 
   const _CategoryPreview({
     required this.name,
     required this.accent,
     required this.type,
     required this.columnsCount,
+    required this.rowHeight,
   });
 
   @override
   Widget build(BuildContext context) {
     final int previewCount = type == CategoryType.row ? 6 : columnsCount * 2;
+    // Para "Fila" la altura de la miniatura escala con el Row height
+    // elegido (80-150), para que ese campo también se refleje en la vista
+    // previa en vez de verse siempre igual lo que sea que se elija.
+    final double tileHeight = type == CategoryType.row ? (rowHeight * 0.32).clamp(24, 48).toDouble() : 32;
+    final double tileWidth =
+        type == CategoryType.row ? tileHeight * 16 / 9 : (220 / columnsCount).clamp(26, 46).toDouble();
 
     return Container(
       width: double.infinity,
@@ -1216,8 +1225,8 @@ class _CategoryPreview extends StatelessWidget {
             children: [
               for (int i = 0; i < previewCount; i++)
                 Container(
-                  width: type == CategoryType.row ? 46 : (220 / columnsCount).clamp(26, 46).toDouble(),
-                  height: 32,
+                  width: tileWidth,
+                  height: tileHeight,
                   decoration: BoxDecoration(
                     color: accent.withOpacity(0.16),
                     borderRadius: BorderRadius.circular(6),
