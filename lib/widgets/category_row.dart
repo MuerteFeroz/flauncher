@@ -54,33 +54,47 @@ class CategoryRow extends StatelessWidget
     else {
       categoryContent = SizedBox(
         height: category.rowHeight.toDouble(),
-        child: ListView.custom(
-          padding: const EdgeInsets.all(8),
-          scrollDirection: Axis.horizontal,
-          // Un cacheExtent generoso evita que, al navegar rápido con el
-          // mando, el foco quede "pillado" en una tarjeta: sin esto, las
-          // tarjetas fuera de pantalla se construyen de forma perezosa y,
-          // si el scroll de desplazamiento (100ms) no llega a tiempo, la
-          // próxima tarjeta todavía no existe y la navegación no tiene a
-          // dónde moverse.
-          cacheExtent: 2000,
-          childrenDelegate: SliverChildBuilderDelegate(
-            childCount: applications.length,
-            findChildIndexCallback: _findChildIndex,
-            (context, index) => Padding(
-                key: Key(applications[index].packageName),
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: AppCard(
-                  category: category,
-                  application: applications[index],
-                  autofocus: hasAutofocusTarget
-                      ? applications[index].packageName == autofocusPackageName
-                      : (isFirstSection && index == 0),
-                  onMove: (direction) => _onMove(context, direction, index),
-                  onMoveEnd: () => _onMoveEnd(context)
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // Relleno invisible a ambos lados de la fila: sin esto, cuando
+            // todas las tarjetas caben en pantalla (no hay desbordamiento),
+            // el ListView no tiene rango de scroll y el anclado a la
+            // izquierda de AppCard (ensureVisible) no puede mover nada, así
+            // que la tarjeta enfocada aparece en su posición natural en vez
+            // de quedar fija como el resto de las filas. Este margen le da
+            // a cualquier fila, por corta que sea, suficiente rango de
+            // scroll para que la primera y la última tarjeta también
+            // puedan alcanzar la posición de anclaje.
+            final double edgePadding = constraints.maxWidth;
+            return ListView.custom(
+              padding: EdgeInsets.fromLTRB(8 + edgePadding, 8, 8 + edgePadding, 8),
+              scrollDirection: Axis.horizontal,
+              // Un cacheExtent generoso evita que, al navegar rápido con el
+              // mando, el foco quede "pillado" en una tarjeta: sin esto, las
+              // tarjetas fuera de pantalla se construyen de forma perezosa y,
+              // si el scroll de desplazamiento (100ms) no llega a tiempo, la
+              // próxima tarjeta todavía no existe y la navegación no tiene a
+              // dónde moverse.
+              cacheExtent: 2000,
+              childrenDelegate: SliverChildBuilderDelegate(
+                childCount: applications.length,
+                findChildIndexCallback: _findChildIndex,
+                (context, index) => Padding(
+                    key: Key(applications[index].packageName),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: AppCard(
+                      category: category,
+                      application: applications[index],
+                      autofocus: hasAutofocusTarget
+                          ? applications[index].packageName == autofocusPackageName
+                          : (isFirstSection && index == 0),
+                      onMove: (direction) => _onMove(context, direction, index),
+                      onMoveEnd: () => _onMoveEnd(context)
+                    )
                 )
-            )
-          )
+              )
+            );
+          }
         )
       );
     }

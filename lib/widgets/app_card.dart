@@ -113,7 +113,17 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
                     onLongPress: () => _onLongPress(context, LogicalKeyboardKey.enter),
                     onFocusChange: (focused) {
                       if (focused) {
-                        _ensureVisibleLeftAnchored(context);
+                        // Se pospone un frame: justo al cambiar el foco, el
+                        // ListView puede no haber terminado de calcular su
+                        // extensión real de scroll (sobre todo en el
+                        // autofocus inicial al abrir la app), y el cálculo
+                        // de hacia dónde desplazarse sale mal, quedando sin
+                        // anclar a la izquierda.
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (context.mounted) {
+                            _ensureVisibleLeftAnchored(context);
+                          }
+                        });
                         context.read<FocusedAppNotifier>().show(widget.application, widget.category.name);
                         context.read<SettingsService>().setLastFocusedAppPackageNameSilently(widget.application.packageName);
                       }
