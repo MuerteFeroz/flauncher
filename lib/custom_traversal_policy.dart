@@ -67,7 +67,28 @@ class NodeSearcher {
         copy.removeWhere((element) => element.isRightToOrEquals(from) || !element.isOnTheSameRow(from));
         break;
     }
+
+    if (directionToSearch == TraversalDirection.up || directionToSearch == TraversalDirection.down) {
+      // La AppBar no se desplaza con la página: cuando el contenido se
+      // desplaza lo suficiente (p.ej. al centrar verticalmente una tarjeta
+      // recién enfocada), una fila como el banner destacado puede terminar
+      // con una posición en pantalla por encima incluso de la propia AppBar,
+      // aunque siga estando lógicamente más abajo. Comparar solo coordenadas
+      // hacía que Arriba/Abajo "atravesaran" la AppBar antes de tiempo. Se
+      // la trata como último recurso: solo se usa si no hay ningún otro
+      // candidato por fuera de ella.
+      final List<FocusNode> outsideAppBar = copy.where((element) => !_isInAppBar(element)).toList();
+      if (outsideAppBar.isNotEmpty) {
+        copy = outsideAppBar;
+      }
+    }
+
     return toCandidateNodes(copy);
+  }
+
+  static bool _isInAppBar(FocusNode node) {
+    final BuildContext? context = node.context;
+    return context != null && context.findAncestorWidgetOfExactType<AppBar>() != null;
   }
 
   FocusNode findBestFocusNode(List<CandidateNode> nodes, FocusNode from) {
