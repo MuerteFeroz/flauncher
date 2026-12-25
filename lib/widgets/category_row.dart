@@ -94,6 +94,13 @@ class _CategoryRowState extends State<CategoryRow> {
               padding: EdgeInsets.fromLTRB(
                   8 + _leadingEdgePadding, 8, 8 + trailingEdgePadding, 8),
               scrollDirection: Axis.horizontal,
+              // Sin esto, la tarjeta enfocada que queda pegada al borde
+              // izquierdo de la fila (la primera, al anclarse ahí) se ve
+              // con el lado izquierdo cortado en línea recta: al enfocarse
+              // crece un 15% (ver _scaleTransform en AppCard), y ese
+              // excedente cae fuera del viewport del ListView, que por
+              // defecto lo recorta.
+              clipBehavior: Clip.none,
               // Un cacheExtent generoso evita que, al navegar rápido con el
               // mando, el foco quede "pillado" en una tarjeta: sin esto, las
               // tarjetas fuera de pantalla se construyen de forma perezosa y,

@@ -304,12 +304,16 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
 
   /// Igual que [Scrollable.ensureVisible], pero usando una alineación
   /// distinta por scrollable según su eje: horizontal (la fila de
-  /// aplicaciones) ancla la tarjeta enfocada cerca del borde izquierdo
-  /// (estilo Netflix/Prime, el selector queda fijo y las tarjetas se
-  /// deslizan por debajo); vertical (la página, o la grilla cuando la
-  /// categoría usa distribución en cuadrícula) mantiene el 0.5 original,
-  /// necesario para que el título de la categoría no quede tapado al bajar
-  /// desde la barra superior.
+  /// aplicaciones) ancla la tarjeta enfocada al mismo borde izquierdo en el
+  /// que arranca la fila en reposo (ver [_leadingEdgePadding] en
+  /// CategoryRow); si no coincidieran, mover el foco verticalmente entre
+  /// categorías (que usa el algoritmo de foco espacial de Flutter, el más
+  /// cercano en línea recta) podría no caer en la primera tarjeta de la fila
+  /// de destino, sino en la que quede geométricamente más cerca de donde
+  /// había quedado anclada la tarjeta de origen. Vertical (la página, o la
+  /// grilla cuando la categoría usa distribución en cuadrícula) mantiene el
+  /// 0.5 original, necesario para que el título de la categoría no quede
+  /// tapado al bajar desde la barra superior.
   ///
   /// No se puede usar [Scrollable.ensureVisible] directamente porque solo
   /// admite una alineación para todos los scrollables anidados, y tampoco
@@ -328,7 +332,7 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
 
       scrollable.position.ensureVisible(
         object,
-        alignment: isHorizontal ? 0.12 : 0.5,
+        alignment: isHorizontal ? 0.0 : 0.5,
         curve: Curves.easeInOut,
         duration: Duration(milliseconds: isHorizontal ? 220 : 100),
         targetRenderObject: targetRenderObject,
