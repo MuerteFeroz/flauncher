@@ -1,5 +1,6 @@
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
+import 'package:flauncher/widgets/fpro/fpro_icon_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -109,16 +110,7 @@ class _SettingsSegmentedTileState extends State<SettingsSegmentedTile> {
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: accent.withOpacity(0.16),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(widget.icon, color: accent, size: 20),
-                  ),
+                  FProIconBadge(icon: widget.icon, color: accent),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
