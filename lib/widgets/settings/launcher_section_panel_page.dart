@@ -173,8 +173,27 @@ class LauncherSectionPanelPage extends StatelessWidget
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(title, style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
-              Divider(),
+              _PanelHeader(
+                title: title,
+                onDelete: creating
+                    ? null
+                    : () async {
+                        final String sectionName =
+                            launcherSection is Category ? launcherSection.name : localizations.spacer;
+                        final bool confirmed = await showConfirmDialog(
+                          context,
+                          title: localizations.deleteSectionConfirmTitle,
+                          message: localizations.deleteSectionConfirmMessage(sectionName),
+                        );
+                        if (!confirmed) {
+                          return;
+                        }
+
+                        state.setDeleted();
+                        await context.read<AppsService>().deleteSection(sectionIndex!);
+                        Navigator.of(context).pop();
+                      },
+              ),
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
@@ -201,54 +220,44 @@ class LauncherSectionPanelPage extends StatelessWidget
                   )
                 )
               ),
-              Divider(),
-              Selector<_SettingsState, bool>(
-                selector: (context, state) => (state.valid && state.changed),
-                builder: (context, canSave, _) {
-                  void Function()? onSavePressed = null;
-                  if (canSave) {
-                    onSavePressed = () {
-                      if (state.onSave != null) {
-                        state.onSave!();
-                      }
-                    };
-                  }
+              Divider(color: Colors.white.withOpacity(0.08), height: 1),
+              Padding(
+                padding: EdgeInsets.fromLTRB(16, 10, 16, 6),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _ProActionButton(
+                        label: localizations.cancel,
+                        color: Colors.white,
+                        filled: false,
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Selector<_SettingsState, bool>(
+                        selector: (context, state) => (state.valid && state.changed),
+                        builder: (context, canSave, _) {
+                          void Function()? onSavePressed = null;
+                          if (canSave) {
+                            onSavePressed = () {
+                              if (state.onSave != null) {
+                                state.onSave!();
+                              }
+                            };
+                          }
 
-                  return Padding(
-                    padding: EdgeInsets.fromLTRB(16, 0, 16, 6),
-                    child: _ProActionButton(
-                      label: localizations.save,
-                      color: Colors.greenAccent[700]!,
-                      onPressed: onSavePressed,
-                    )
-                  );
-                }
+                          return _ProActionButton(
+                            label: localizations.save,
+                            color: Colors.greenAccent[700]!,
+                            onPressed: onSavePressed,
+                          );
+                        }
+                      ),
+                    ),
+                  ],
+                ),
               ),
-
-              if (!creating)
-                Padding(
-                  padding: EdgeInsets.fromLTRB(16, 0, 16, 6),
-                  child: _ProActionButton(
-                    label: localizations.delete,
-                    color: Colors.red[400]!,
-                    onPressed: () async {
-                      final String sectionName =
-                          launcherSection is Category ? launcherSection.name : localizations.spacer;
-                      final bool confirmed = await showConfirmDialog(
-                        context,
-                        title: localizations.deleteSectionConfirmTitle,
-                        message: localizations.deleteSectionConfirmMessage(sectionName),
-                      );
-                      if (!confirmed) {
-                        return;
-                      }
-
-                      state.setDeleted();
-                      await context.read<AppsService>().deleteSection(sectionIndex!);
-                      Navigator.of(context).pop();
-                    }
-                  )
-                )
             ]
           );
         }
@@ -256,6 +265,116 @@ class LauncherSectionPanelPage extends StatelessWidget
     );
   }
 }
+
+/// Encabezado del panel de secciones: antes era un título centrado seguido
+/// de una línea divisoria gruesa, sin forma de volver salvo el botón
+/// físico del mando. Ahora el título queda alineado a la izquierda, con un
+/// botón de retroceso explícito al lado (siguiendo la sugerencia de
+/// ChatGPT de "añadir un botón de regreso visible") y, si la sección ya
+/// existe, un ícono de papelera al otro extremo en vez del botón rojo de
+/// "Eliminar" a todo el ancho que había al final del formulario.
+class _PanelHeader extends StatelessWidget {
+  final String title;
+  final Future<void> Function()? onDelete;
+
+  const _PanelHeader({required this.title, this.onDelete});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        children: [
+          _HeaderIconButton(
+            icon: Symbols.arrow_back_rounded,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.titleLarge,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          if (onDelete != null) ...[
+            const SizedBox(width: 10),
+            _HeaderIconButton(
+              icon: Symbols.delete_outline_rounded,
+              destructive: true,
+              onPressed: () => onDelete!(),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _HeaderIconButton extends StatefulWidget {
+  final IconData icon;
+  final VoidCallback onPressed;
+  final bool destructive;
+
+  const _HeaderIconButton({required this.icon, required this.onPressed, this.destructive = false});
+
+  @override
+  State<_HeaderIconButton> createState() => _HeaderIconButtonState();
+}
+
+class _HeaderIconButtonState extends State<_HeaderIconButton> {
+  bool _hasFocus = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color accent = widget.destructive
+        ? Colors.red[300]!
+        : context.select<SettingsService, Color>((s) => s.highlightColor);
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        focusColor: Colors.transparent,
+        hoverColor: Colors.transparent,
+        highlightColor: Colors.transparent,
+        splashColor: accent.withOpacity(0.15),
+        onTap: widget.onPressed,
+        onFocusChange: (focused) => setState(() => _hasFocus = focused),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          width: 38,
+          height: 38,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: accent.withOpacity(_hasFocus ? 0.3 : 0.1),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: _hasFocus ? accent : Colors.transparent, width: 2),
+          ),
+          child: Icon(widget.icon, color: accent, size: 20),
+        ),
+      ),
+    );
+  }
+}
+
+/// Rótulo de grupo de campos ("INFORMACIÓN GENERAL", "ORGANIZACIÓN Y
+/// DISTRIBUCIÓN"): siguiendo la sugerencia de ChatGPT de reorganizar el
+/// formulario para que tenga menos ruido visual, los campos relacionados
+/// se agrupan bajo un rótulo en vez de quedar todos sueltos uno debajo del
+/// otro sin ninguna jerarquía entre ellos.
+Widget _groupLabel(BuildContext context, String text) => Padding(
+      padding: const EdgeInsets.fromLTRB(6, 18, 6, 2),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: Colors.white38,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.2,
+            ),
+      ),
+    );
 
 class _CategorySettings extends StatefulWidget
 {
@@ -355,9 +474,15 @@ class _CategorySettingsState extends State<_CategorySettings>
   @override
   Widget build(BuildContext context) {
     AppLocalizations localizations = AppLocalizations.of(context)!;
-    
+    final Color themeAccent = context.select<SettingsService, Color>((s) => s.highlightColor);
+    final Color previewAccent = _color ??
+        FLauncherColors.themeDefaultAccents(themeAccent)[_name] ??
+        CategoryHeader.defaultAccentByName[_name] ??
+        const Color(0xFF00E5C7);
+
     return Column(
       children: [
+        _groupLabel(context, "INFORMACIÓN GENERAL"),
         _listTile(
           context,
           Text(localizations.name),
@@ -394,6 +519,8 @@ class _CategorySettingsState extends State<_CategorySettings>
             ),
           )
         ),
+
+        _groupLabel(context, "ORGANIZACIÓN Y DISTRIBUCIÓN"),
         _listTile(
           context,
           Text(localizations.sort),
@@ -414,18 +541,14 @@ class _CategorySettingsState extends State<_CategorySettings>
         _listTile(
           context,
           Text(localizations.layout),
-          _proChipSelector<CategoryType>(
+          _layoutSelector(
             value: _categoryType,
             onChanged: (value) {
               setState(() {
-                _categoryType = value!;
+                _categoryType = value;
               });
               _notifyChange();
             },
-            options: [
-              DropdownOption(CategoryType.row, localizations.row),
-              DropdownOption(CategoryType.grid, localizations.grid),
-            ]
           )
         ),
         if (_categoryType == CategoryType.grid)
@@ -461,7 +584,18 @@ class _CategorySettingsState extends State<_CategorySettings>
                 _notifyChange();
               }
             )
-          )
+          ),
+
+        _groupLabel(context, "VISTA PREVIA"),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: _CategoryPreview(
+            name: _name.isEmpty ? localizations.category : _name,
+            accent: previewAccent,
+            type: _categoryType,
+            columnsCount: _columnsCount,
+          ),
+        ),
       ]
     );
   }
@@ -865,6 +999,244 @@ class _ChipOptionButtonState<T> extends State<_ChipOptionButton<T>> {
   }
 }
 
+/// Selector de "Distribución" (Row/Cuadrícula): en vez de un chip de texto
+/// más, cada opción se dibuja como una tarjeta con un pequeño glifo que
+/// representa visualmente filas u cuadrícula, siguiendo la sugerencia de
+/// ChatGPT de reorganizar este campo para que se distinga de un vistazo,
+/// sin tener que leer la etiqueta.
+Widget _layoutSelector({
+  required CategoryType value,
+  required ValueChanged<CategoryType> onChanged,
+}) =>
+    Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: _LayoutOptionCard(
+              type: CategoryType.row,
+              label: "Fila",
+              selected: value == CategoryType.row,
+              onTap: () => onChanged(CategoryType.row),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _LayoutOptionCard(
+              type: CategoryType.grid,
+              label: "Cuadrícula",
+              selected: value == CategoryType.grid,
+              onTap: () => onChanged(CategoryType.grid),
+            ),
+          ),
+        ],
+      ),
+    );
+
+class _LayoutOptionCard extends StatefulWidget {
+  final CategoryType type;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _LayoutOptionCard({
+    required this.type,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  State<_LayoutOptionCard> createState() => _LayoutOptionCardState();
+}
+
+class _LayoutOptionCardState extends State<_LayoutOptionCard> {
+  bool _hasFocus = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color accent = context.select<SettingsService, Color>((s) => s.highlightColor);
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      focusColor: Colors.transparent,
+      hoverColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      onFocusChange: (focused) => setState(() => _hasFocus = focused),
+      onTap: widget.onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          color: widget.selected ? accent.withOpacity(0.18) : const Color(0xFF1C212B),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: widget.selected ? accent : (_hasFocus ? Colors.white : Colors.white.withOpacity(0.12)),
+            width: widget.selected ? 1.4 : (_hasFocus ? 2 : 1),
+          ),
+          boxShadow: _hasFocus
+              ? [BoxShadow(color: accent.withOpacity(0.5), blurRadius: 14, spreadRadius: 1)]
+              : null,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _LayoutGlyph(type: widget.type, color: widget.selected ? Colors.white : Colors.white54),
+            const SizedBox(height: 10),
+            Text(
+              widget.label,
+              style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                    color: widget.selected ? Colors.white : Colors.white.withOpacity(0.75),
+                    fontWeight: widget.selected ? FontWeight.w600 : FontWeight.normal,
+                  ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Pequeño glifo: barras horizontales para "Fila", una grilla de puntos
+/// para "Cuadrícula".
+class _LayoutGlyph extends StatelessWidget {
+  final CategoryType type;
+  final Color color;
+
+  const _LayoutGlyph({required this.type, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    if (type == CategoryType.row) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (int i = 0; i < 4; i++)
+            Padding(
+              padding: EdgeInsets.only(left: i == 0 ? 0 : 4),
+              child: Container(
+                width: 14,
+                height: 9,
+                decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)),
+              ),
+            ),
+        ],
+      );
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (int row = 0; row < 2; row++)
+          Padding(
+            padding: EdgeInsets.only(top: row == 0 ? 0 : 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (int col = 0; col < 4; col++)
+                  Padding(
+                    padding: EdgeInsets.only(left: col == 0 ? 0 : 4),
+                    child: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Vista previa en vivo de la sección mientras se edita: antes había que
+/// guardar para ver si el color, la distribución o las columnas elegidas
+/// quedaban bien. Siguiendo la sugerencia de ChatGPT, se arma una miniatura
+/// con el mismo lenguaje visual (barra de acento + nombre) que las
+/// categorías reales de la pantalla principal.
+class _CategoryPreview extends StatelessWidget {
+  static const List<IconData> _placeholderIcons = [
+    Symbols.smart_display_rounded,
+    Symbols.movie_rounded,
+    Symbols.live_tv_rounded,
+    Symbols.music_note_rounded,
+    Symbols.sports_esports_rounded,
+    Symbols.photo_camera_rounded,
+  ];
+
+  final String name;
+  final Color accent;
+  final CategoryType type;
+  final int columnsCount;
+
+  const _CategoryPreview({
+    required this.name,
+    required this.accent,
+    required this.type,
+    required this.columnsCount,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final int previewCount = type == CategoryType.row ? 6 : columnsCount * 2;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF11151D),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withOpacity(0.07)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 4,
+                height: 16,
+                decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(2)),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (int i = 0; i < previewCount; i++)
+                Container(
+                  width: type == CategoryType.row ? 46 : (220 / columnsCount).clamp(26, 46).toDouble(),
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: accent.withOpacity(0.16),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    _placeholderIcons[i % _placeholderIcons.length],
+                    size: 14,
+                    color: accent,
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Una opción dentro de la lista desplegada de [_proDropdown], con el
 /// mismo lenguaje visual (fondo oscuro, acento del tema) que el resto del
 /// formulario, en vez de la fila plana por defecto de Material.
@@ -909,12 +1281,18 @@ class _ProActionButton extends StatefulWidget {
   final Color color;
   final VoidCallback? onPressed;
   final bool autofocus;
+  // "Cancelar" ya no es un botón rojo más debajo de "Guardar": es una
+  // acción secundaria con solo un borde sutil, al lado de "Guardar" en vez
+  // de abajo, acorde a la sugerencia de ChatGPT de bajar el ruido visual
+  // del formulario.
+  final bool filled;
 
   const _ProActionButton({
     required this.label,
     required this.color,
     required this.onPressed,
     this.autofocus = false,
+    this.filled = true,
   });
 
   @override
@@ -927,8 +1305,12 @@ class _ProActionButtonState extends State<_ProActionButton> {
   @override
   Widget build(BuildContext context) {
     final bool enabled = widget.onPressed != null;
-    final Color background = enabled ? widget.color : Colors.white.withOpacity(0.08);
-    final Color textColor = enabled ? Colors.white : Colors.white.withOpacity(0.35);
+    final Color background = widget.filled
+        ? (enabled ? widget.color : Colors.white.withOpacity(0.08))
+        : Colors.transparent;
+    final Color textColor = widget.filled
+        ? (enabled ? Colors.white : Colors.white.withOpacity(0.35))
+        : (enabled ? Colors.white.withOpacity(0.85) : Colors.white.withOpacity(0.3));
 
     return Material(
       color: Colors.transparent,
@@ -945,7 +1327,9 @@ class _ProActionButtonState extends State<_ProActionButton> {
             color: background,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: _hasFocus ? Colors.white : Colors.transparent,
+              color: _hasFocus
+                  ? Colors.white
+                  : (widget.filled ? Colors.transparent : Colors.white.withOpacity(0.18)),
               width: 2,
             ),
             boxShadow: _hasFocus
@@ -1011,11 +1395,16 @@ class _FormCardTileState extends State<_FormCardTile> {
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOut,
           padding: const EdgeInsets.symmetric(horizontal: 4),
+          // En reposo, sin fondo ni borde: antes cada campo quedaba
+          // envuelto en su propia tarjeta aun sin el foco encima, lo que
+          // sumaba ruido visual con varios campos seguidos (ver sugerencia
+          // de ChatGPT sobre el formulario "Modificar sección"). Solo al
+          // enfocarse con el mando aparece el fondo y el borde de acento.
           decoration: BoxDecoration(
-            color: const Color(0xFF151922),
+            color: _hasFocus ? const Color(0xFF151922) : Colors.transparent,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: _hasFocus ? accent : Colors.white.withOpacity(0.07),
+              color: _hasFocus ? accent : Colors.transparent,
               width: _hasFocus ? 2 : 1,
             ),
             boxShadow: _hasFocus
