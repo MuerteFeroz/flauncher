@@ -21,6 +21,7 @@ import 'dart:math';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/widgets/app_card.dart';
 import 'package:flauncher/widgets/category_header.dart';
+import 'package:flauncher/widgets/category_position_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -29,7 +30,7 @@ import '../models/category.dart';
 import '../providers/settings_service.dart';
 import 'category_container_common.dart';
 
-class AppsGrid extends StatelessWidget
+class AppsGrid extends StatefulWidget
 {
   final Category category;
   final List<App> applications;
@@ -45,34 +46,61 @@ class AppsGrid extends StatelessWidget
   }) : super(key: key);
 
   @override
+  State<AppsGrid> createState() => _AppsGridState();
+}
+
+class _AppsGridState extends State<AppsGrid> {
+  // Mismo indicador de posición que CategoryRow (ver
+  // CategoryPositionIndicator): sólo se muestra mientras una tarjeta de
+  // esta categoría tiene el foco.
+  bool _gridHasFocus = false;
+  int _focusedIndex = 0;
+
+  @override
   Widget build(BuildContext context) {
     final bool hasAutofocusTarget =
-        autofocusPackageName != null && applications.any((a) => a.packageName == autofocusPackageName);
+        widget.autofocusPackageName != null &&
+            widget.applications.any((a) => a.packageName == widget.autofocusPackageName);
 
     Widget categoryContent;
-    if (applications.isEmpty) {
+    if (widget.applications.isEmpty) {
       categoryContent = categoryContainerEmptyState(context);
     }
     else {
-      categoryContent = GridView.custom(
-        primary: false,
-        shrinkWrap: true,
-        gridDelegate: _buildSliverGridDelegate(),
-        padding: EdgeInsets.all(16),
-        childrenDelegate: SliverChildBuilderDelegate(
-          childCount: applications.length,
-          findChildIndexCallback: _findChildIndex,
-          (context, index) => AppCard(
-              key: Key(applications[index].packageName),
-              category: category,
-              application: applications[index],
-              autofocus: hasAutofocusTarget
-                  ? applications[index].packageName == autofocusPackageName
-                  : (isFirstSection && index == 0),
-              onMove: (direction) => _onMove(context, direction, index),
-              onMoveEnd: () => _saveOrder(context)
+      categoryContent = Focus(
+        canRequestFocus: false,
+        onFocusChange: (focused) => setState(() => _gridHasFocus = focused),
+        child: GridView.custom(
+          primary: false,
+          shrinkWrap: true,
+          // Sin esto, la tarjeta enfocada que queda en la primera columna o
+          // en la última fila se ve con ese lado cortado en línea recta: al
+          // enfocarse crece un 15% (ver _scaleTransform en AppCard), y ese
+          // excedente cae fuera del viewport del GridView, que por defecto
+          // lo recorta.
+          clipBehavior: Clip.none,
+          gridDelegate: _buildSliverGridDelegate(),
+          padding: EdgeInsets.all(16),
+          childrenDelegate: SliverChildBuilderDelegate(
+            childCount: widget.applications.length,
+            findChildIndexCallback: _findChildIndex,
+            (context, index) => AppCard(
+                key: Key(widget.applications[index].packageName),
+                category: widget.category,
+                application: widget.applications[index],
+                autofocus: hasAutofocusTarget
+                    ? widget.applications[index].packageName == widget.autofocusPackageName
+                    : (widget.isFirstSection && index == 0),
+                onMove: (direction) => _onMove(context, direction, index),
+                onMoveEnd: () => _saveOrder(context),
+                onFocusChanged: (focused) {
+                  if (focused) {
+                    setState(() => _focusedIndex = index);
+                  }
+                },
+            )
           )
-        )
+        ),
       );
     }
 
@@ -83,7 +111,17 @@ class AppsGrid extends StatelessWidget
           selector: (context, service) => service.showCategoryTitles,
           builder: (context, showCategoriesTitle, _) {
             if (showCategoriesTitle) {
-              return CategoryHeader(category: category);
+              return Row(
+                children: [
+                  Expanded(child: CategoryHeader(category: widget.category)),
+                  if (widget.applications.isNotEmpty)
+                    CategoryPositionIndicator(
+                      visible: _gridHasFocus,
+                      focusedIndex: _focusedIndex,
+                      total: widget.applications.length,
+                    ),
+                ],
+              );
             }
 
             return SizedBox.shrink();
@@ -95,27 +133,27 @@ class AppsGrid extends StatelessWidget
   }
 
   int _findChildIndex(Key key) =>
-      applications.indexWhere((app) => app.packageName == (key as ValueKey<String>).value);
+      widget.applications.indexWhere((app) => app.packageName == (key as ValueKey<String>).value);
 
   void _onMove(BuildContext context, AxisDirection direction, int index) {
-    final currentRow = (index / category.columnsCount).floor();
-    final totalRows = ((applications.length - 1) / category.columnsCount).floor();
+    final currentRow = (index / widget.category.columnsCount).floor();
+    final totalRows = ((widget.applications.length - 1) / widget.category.columnsCount).floor();
 
     int? newIndex;
     switch (direction) {
       case AxisDirection.up:
         if (currentRow > 0) {
-          newIndex = index - category.columnsCount;
+          newIndex = index - widget.category.columnsCount;
         }
         break;
       case AxisDirection.right:
-        if (index < applications.length - 1) {
+        if (index < widget.applications.length - 1) {
           newIndex = index + 1;
         }
         break;
       case AxisDirection.down:
         if (currentRow < totalRows) {
-          newIndex = min(index + category.columnsCount, applications.length - 1);
+          newIndex = min(index + widget.category.columnsCount, widget.applications.length - 1);
         }
         break;
       case AxisDirection.left:
@@ -126,17 +164,17 @@ class AppsGrid extends StatelessWidget
     }
     if (newIndex != null) {
       final appsService = context.read<AppsService>();
-      appsService.reorderApplication(category, index, newIndex);
+      appsService.reorderApplication(widget.category, index, newIndex);
     }
   }
 
   void _saveOrder(BuildContext context) {
     final appsService = context.read<AppsService>();
-    appsService.saveApplicationOrderInCategory(category);
+    appsService.saveApplicationOrderInCategory(widget.category);
   }
 
   SliverGridDelegate _buildSliverGridDelegate() => SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: category.columnsCount,
+        crossAxisCount: widget.category.columnsCount,
         childAspectRatio: 16 / 9,
         mainAxisSpacing: 16,
         crossAxisSpacing: 16,

@@ -43,6 +43,7 @@ class AppCard extends StatefulWidget
   final bool autofocus;
   final void Function(AxisDirection) onMove;
   final VoidCallback onMoveEnd;
+  final ValueChanged<bool>? onFocusChanged;
 
   const AppCard({
     super.key,
@@ -51,6 +52,7 @@ class AppCard extends StatefulWidget
     required this.autofocus,
     required this.onMove,
     required this.onMoveEnd,
+    this.onFocusChanged,
   });
 
   @override
@@ -112,6 +114,7 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
                     onTap: () => _onPressed(context, LogicalKeyboardKey.enter),
                     onLongPress: () => _onLongPress(context, LogicalKeyboardKey.enter),
                     onFocusChange: (focused) {
+                      widget.onFocusChanged?.call(focused);
                       if (focused) {
                         // Se pospone un frame: justo al cambiar el foco, el
                         // ListView puede no haber terminado de calcular su

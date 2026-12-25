@@ -20,6 +20,7 @@ import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/widgets/app_card.dart';
 import 'package:flauncher/widgets/category_container_common.dart';
 import 'package:flauncher/widgets/category_header.dart';
+import 'package:flauncher/widgets/category_position_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -65,6 +66,12 @@ class _CategoryRowState extends State<CategoryRow> {
   late final ScrollController _scrollController =
       ScrollController(initialScrollOffset: 8 + _leadingEdgePadding);
 
+  // Sólo se muestran mientras una tarjeta de esta fila tiene el foco: no
+  // tiene sentido mostrar "hay más aplicaciones" de forma permanente en una
+  // fila a la que el usuario ni siquiera está mirando.
+  bool _rowHasFocus = false;
+  int _focusedIndex = 0;
+
   @override
   void dispose() {
     _scrollController.dispose();
@@ -81,53 +88,62 @@ class _CategoryRowState extends State<CategoryRow> {
       categoryContent = categoryContainerEmptyState(context);
     }
     else {
-      categoryContent = SizedBox(
-        height: widget.category.rowHeight.toDouble(),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            // A la derecha hace falta un margen generoso, para que una
-            // tarjeta intermedia o la última también puedan desplazarse
-            // hasta la posición de anclaje.
-            final double trailingEdgePadding = constraints.maxWidth;
-            return ListView.custom(
-              controller: _scrollController,
-              padding: EdgeInsets.fromLTRB(
-                  8 + _leadingEdgePadding, 8, 8 + trailingEdgePadding, 8),
-              scrollDirection: Axis.horizontal,
-              // Sin esto, la tarjeta enfocada que queda pegada al borde
-              // izquierdo de la fila (la primera, al anclarse ahí) se ve
-              // con el lado izquierdo cortado en línea recta: al enfocarse
-              // crece un 15% (ver _scaleTransform en AppCard), y ese
-              // excedente cae fuera del viewport del ListView, que por
-              // defecto lo recorta.
-              clipBehavior: Clip.none,
-              // Un cacheExtent generoso evita que, al navegar rápido con el
-              // mando, el foco quede "pillado" en una tarjeta: sin esto, las
-              // tarjetas fuera de pantalla se construyen de forma perezosa y,
-              // si el scroll de desplazamiento (100ms) no llega a tiempo, la
-              // próxima tarjeta todavía no existe y la navegación no tiene a
-              // dónde moverse.
-              cacheExtent: 2000,
-              childrenDelegate: SliverChildBuilderDelegate(
-                childCount: widget.applications.length,
-                findChildIndexCallback: _findChildIndex,
-                (context, index) => Padding(
-                    key: Key(widget.applications[index].packageName),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: AppCard(
-                      category: widget.category,
-                      application: widget.applications[index],
-                      autofocus: hasAutofocusTarget
-                          ? widget.applications[index].packageName == widget.autofocusPackageName
-                          : (widget.isFirstSection && index == 0),
-                      onMove: (direction) => _onMove(context, direction, index),
-                      onMoveEnd: () => _onMoveEnd(context)
+      categoryContent = Focus(
+        canRequestFocus: false,
+        onFocusChange: (focused) => setState(() => _rowHasFocus = focused),
+        child: SizedBox(
+          height: widget.category.rowHeight.toDouble(),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // A la derecha hace falta un margen generoso, para que una
+              // tarjeta intermedia o la última también puedan desplazarse
+              // hasta la posición de anclaje.
+              final double trailingEdgePadding = constraints.maxWidth;
+              return ListView.custom(
+                    controller: _scrollController,
+                    padding: EdgeInsets.fromLTRB(
+                        8 + _leadingEdgePadding, 8, 8 + trailingEdgePadding, 8),
+                    scrollDirection: Axis.horizontal,
+                    // Sin esto, la tarjeta enfocada que queda pegada al borde
+                    // izquierdo de la fila (la primera, al anclarse ahí) se ve
+                    // con el lado izquierdo cortado en línea recta: al enfocarse
+                    // crece un 15% (ver _scaleTransform en AppCard), y ese
+                    // excedente cae fuera del viewport del ListView, que por
+                    // defecto lo recorta.
+                    clipBehavior: Clip.none,
+                    // Un cacheExtent generoso evita que, al navegar rápido con el
+                    // mando, el foco quede "pillado" en una tarjeta: sin esto, las
+                    // tarjetas fuera de pantalla se construyen de forma perezosa y,
+                    // si el scroll de desplazamiento (100ms) no llega a tiempo, la
+                    // próxima tarjeta todavía no existe y la navegación no tiene a
+                    // dónde moverse.
+                    cacheExtent: 2000,
+                    childrenDelegate: SliverChildBuilderDelegate(
+                      childCount: widget.applications.length,
+                      findChildIndexCallback: _findChildIndex,
+                      (context, index) => Padding(
+                          key: Key(widget.applications[index].packageName),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: AppCard(
+                            category: widget.category,
+                            application: widget.applications[index],
+                            autofocus: hasAutofocusTarget
+                                ? widget.applications[index].packageName == widget.autofocusPackageName
+                                : (widget.isFirstSection && index == 0),
+                            onMove: (direction) => _onMove(context, direction, index),
+                            onMoveEnd: () => _onMoveEnd(context),
+                            onFocusChanged: (focused) {
+                              if (focused) {
+                                setState(() => _focusedIndex = index);
+                              }
+                            },
+                          )
+                      )
                     )
-                )
-              )
-            );
-          }
-        )
+                  );
+            }
+          )
+        ),
       );
     }
 
@@ -138,7 +154,19 @@ class _CategoryRowState extends State<CategoryRow> {
           selector: (context, service) => service.showCategoryTitles,
           builder: (context, showCategoriesTitle, _) {
             if (showCategoriesTitle) {
-              return CategoryHeader(category: widget.category);
+              return Row(
+                children: [
+                  Expanded(child: CategoryHeader(category: widget.category)),
+                  if (widget.applications.isNotEmpty)
+                    CategoryPositionIndicator(
+                      visible: _rowHasFocus,
+                      focusedIndex: _focusedIndex,
+                      total: widget.applications.length,
+                      canGoBack: _focusedIndex > 0,
+                      canGoForward: _focusedIndex < widget.applications.length - 1,
+                    ),
+                ],
+              );
             }
 
             return SizedBox.shrink();
