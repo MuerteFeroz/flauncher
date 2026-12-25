@@ -27,7 +27,16 @@ import '../models/app.dart';
 import '../models/category.dart';
 import '../providers/settings_service.dart';
 
-class CategoryRow extends StatelessWidget
+// Relleno invisible a la izquierda de la fila: sin esto, cuando todas las
+// tarjetas caben en pantalla (no hay desbordamiento), el ListView no tiene
+// rango de scroll y el anclado a la izquierda de AppCard (ensureVisible) no
+// puede mover nada, así que la tarjeta enfocada aparece en su posición
+// natural en vez de quedar fija como el resto de las filas. Este margen le
+// da a cualquier fila, por corta que sea, suficiente rango de scroll para
+// que la primera tarjeta también pueda alcanzar la posición de anclaje.
+const double _leadingEdgePadding = 220;
+
+class CategoryRow extends StatefulWidget
 {
   final Category category;
   final List<App> applications;
@@ -43,45 +52,47 @@ class CategoryRow extends StatelessWidget
   }) : super(key: key);
 
   @override
+  State<CategoryRow> createState() => _CategoryRowState();
+}
+
+class _CategoryRowState extends State<CategoryRow> {
+  // Arranca el scroll ya corrido más allá del relleno invisible: así, en
+  // reposo (antes de que cualquier tarjeta reciba foco), la primera tarjeta
+  // aparece pegada al mismo margen izquierdo que el título de la categoría,
+  // en vez de dejar ese relleno a la vista como un hueco vacío. Al enfocar
+  // la primera tarjeta, el anclado de AppCard la desplaza un poco más hacia
+  // el punto de anclaje habitual, igual que con cualquier otra tarjeta.
+  late final ScrollController _scrollController =
+      ScrollController(initialScrollOffset: 8 + _leadingEdgePadding);
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final bool hasAutofocusTarget =
-        autofocusPackageName != null && applications.any((a) => a.packageName == autofocusPackageName);
+    final bool hasAutofocusTarget = widget.autofocusPackageName != null &&
+        widget.applications.any((a) => a.packageName == widget.autofocusPackageName);
 
     Widget categoryContent;
-    if (applications.isEmpty) {
+    if (widget.applications.isEmpty) {
       categoryContent = categoryContainerEmptyState(context);
     }
     else {
       categoryContent = SizedBox(
-        height: category.rowHeight.toDouble(),
+        height: widget.category.rowHeight.toDouble(),
         child: LayoutBuilder(
           builder: (context, constraints) {
-            // Relleno invisible a ambos lados de la fila: sin esto, cuando
-            // todas las tarjetas caben en pantalla (no hay desbordamiento),
-            // el ListView no tiene rango de scroll y el anclado a la
-            // izquierda de AppCard (ensureVisible) no puede mover nada, así
-            // que la tarjeta enfocada aparece en su posición natural en vez
-            // de quedar fija como el resto de las filas. Este margen le da
-            // a cualquier fila, por corta que sea, suficiente rango de
-            // scroll para que la primera y la última tarjeta también
-            // puedan alcanzar la posición de anclaje.
-            //
-            // A la izquierda alcanza con un margen chico (solo lo que hace
-            // falta para que la primera tarjeta pueda anclarse): si fuera
-            // tan grande como el ancho de pantalla, en reposo (sin ninguna
-            // tarjeta enfocada todavía, por ejemplo justo después de
-            // cambiar la Distribución de una sección en Ajustes) el scroll
-            // arranca en 0 y deja TODO el contenido real escondido detrás
-            // de ese relleno: la fila se ve completamente vacía hasta que
-            // el foco entra en ella y el ensureVisible la desplaza. A la
-            // derecha sí hace falta un margen generoso, para que una
+            // A la derecha hace falta un margen generoso, para que una
             // tarjeta intermedia o la última también puedan desplazarse
             // hasta la posición de anclaje.
-            final double leadingEdgePadding = 220;
             final double trailingEdgePadding = constraints.maxWidth;
             return ListView.custom(
+              controller: _scrollController,
               padding: EdgeInsets.fromLTRB(
-                  8 + leadingEdgePadding, 8, 8 + trailingEdgePadding, 8),
+                  8 + _leadingEdgePadding, 8, 8 + trailingEdgePadding, 8),
               scrollDirection: Axis.horizontal,
               // Un cacheExtent generoso evita que, al navegar rápido con el
               // mando, el foco quede "pillado" en una tarjeta: sin esto, las
@@ -91,17 +102,17 @@ class CategoryRow extends StatelessWidget
               // dónde moverse.
               cacheExtent: 2000,
               childrenDelegate: SliverChildBuilderDelegate(
-                childCount: applications.length,
+                childCount: widget.applications.length,
                 findChildIndexCallback: _findChildIndex,
                 (context, index) => Padding(
-                    key: Key(applications[index].packageName),
+                    key: Key(widget.applications[index].packageName),
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: AppCard(
-                      category: category,
-                      application: applications[index],
+                      category: widget.category,
+                      application: widget.applications[index],
                       autofocus: hasAutofocusTarget
-                          ? applications[index].packageName == autofocusPackageName
-                          : (isFirstSection && index == 0),
+                          ? widget.applications[index].packageName == widget.autofocusPackageName
+                          : (widget.isFirstSection && index == 0),
                       onMove: (direction) => _onMove(context, direction, index),
                       onMoveEnd: () => _onMoveEnd(context)
                     )
@@ -120,7 +131,7 @@ class CategoryRow extends StatelessWidget
           selector: (context, service) => service.showCategoryTitles,
           builder: (context, showCategoriesTitle, _) {
             if (showCategoriesTitle) {
-              return CategoryHeader(category: category);
+              return CategoryHeader(category: widget.category);
             }
 
             return SizedBox.shrink();
@@ -132,12 +143,12 @@ class CategoryRow extends StatelessWidget
   }
 
   int _findChildIndex(Key key) =>
-      applications.indexWhere((app) => app.packageName == (key as ValueKey<String>).value);
+      widget.applications.indexWhere((app) => app.packageName == (key as ValueKey<String>).value);
 
   void _onMove(BuildContext context, AxisDirection direction, int index) {
     int newIndex = 0;
 
-    if (direction == AxisDirection.right && index < applications.length - 1) {
+    if (direction == AxisDirection.right && index < widget.applications.length - 1) {
       newIndex = index + 1;
     } else if (direction == AxisDirection.left && index > 0) {
       newIndex = index - 1;
@@ -146,11 +157,11 @@ class CategoryRow extends StatelessWidget
     }
 
     final appsService = context.read<AppsService>();
-    appsService.reorderApplication(category, index, newIndex);
+    appsService.reorderApplication(widget.category, index, newIndex);
   }
 
   void _onMoveEnd(BuildContext context) {
     final appsService = context.read<AppsService>();
-    appsService.saveApplicationOrderInCategory(category);
+    appsService.saveApplicationOrderInCategory(widget.category);
   }
 }
