@@ -56,18 +56,13 @@ class AppCard extends StatefulWidget
   State<AppCard> createState() => _AppCardState();
 }
 
-class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
+class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
   bool _moving = false;
 
+  @override
+  bool get wantKeepAlive => true;
+
   late Future<Tuple2<AppImageType, ImageProvider>> _appImageLoadFuture;
-  late final AnimationController _animation = AnimationController(
-    vsync: this,
-    lowerBound: 0,
-    upperBound: 255,
-    duration: const Duration(
-      milliseconds: 800,
-    ),
-  );
 
   @override
   void initState() {
@@ -80,13 +75,15 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
   @override
   void dispose() {
     FocusManager.instance.removeHighlightModeListener(_focusHighlightModeChanged);
-    _animation.dispose();
 
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => FocusKeyboardListener(
+  Widget build(BuildContext context) {
+    super.build(context);
+
+    return FocusKeyboardListener(
       onPressed: (key) => _onPressed(context, key),
       onLongPress: (key) => _onLongPress(context, key),
       builder: (context) {
@@ -141,33 +138,28 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
                   Selector<SettingsService, bool>(
                     selector: (_, settingsService) => settingsService.appHighlightAnimationEnabled && shouldHighlight,
                     builder: (context, highlight, _) {
-                      if (highlight) {
-                        _animation.repeat(reverse: true);
-                        return AnimatedBuilder(
-                          animation: _animation,
-                          builder: (context, child) => IgnorePointer(
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: FLauncherColors.amber.withAlpha(_animation.value.round()),
-                                  width: 3
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: FLauncherColors.amber.withAlpha((_animation.value * 0.6).round()),
-                                    blurRadius: 18,
-                                    spreadRadius: 1,
-                                  ),
-                                ],
+                      return IgnorePointer(
+                        child: AnimatedOpacity(
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOut,
+                          opacity: highlight ? 1 : 0,
+                          child: Container(
+                            decoration: const BoxDecoration(
+                              borderRadius: BorderRadius.all(Radius.circular(8)),
+                              border: Border.fromBorderSide(
+                                BorderSide(color: FLauncherColors.amber, width: 3),
                               ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Color(0x99F5A623),
+                                  blurRadius: 16,
+                                  spreadRadius: 1,
+                                ),
+                              ],
                             ),
                           ),
-                        );
-                      }
-
-                      _animation.stop();
-                      return const SizedBox();
+                        ),
+                      );
                     },
                   ),
                 ],
@@ -176,7 +168,8 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
           ),
         );
       },
-  );
+    );
+  }
 
   Future<Tuple2<AppImageType, ImageProvider>> _loadAppBannerOrIcon(AppsService service) async {
     Uint8List bytes = Uint8List(0);

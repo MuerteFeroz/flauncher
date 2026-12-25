@@ -2,14 +2,16 @@
 $ErrorActionPreference = "Stop"
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$driveTarget = "G:\Mi unidad\PROYECTOS"
+$driveTarget = "G:\Mi unidad\PROYECTOS\F LAUNCHER PRO"
 $stamp = Get-Date -Format "yyyyMMdd_HHmmss"
 $zipName = "FLauncherPro_backup_$stamp.zip"
 $zipPath = Join-Path $driveTarget $zipName
 
-if (-not (Test-Path $driveTarget)) {
-    throw "No se encuentra Google Drive en '$driveTarget'. Comprueba que Google Drive para escritorio esté abierto."
+$driveRoot = "G:\Mi unidad\PROYECTOS"
+if (-not (Test-Path $driveRoot)) {
+    throw "No se encuentra Google Drive en '$driveRoot'. Comprueba que Google Drive para escritorio esté abierto."
 }
+New-Item -ItemType Directory -Force -Path $driveTarget | Out-Null
 
 $exclude = @(".dart_tool", "build", ".gradle", "android\.gradle", "android\app\build")
 
