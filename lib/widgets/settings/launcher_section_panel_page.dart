@@ -189,15 +189,9 @@ class LauncherSectionPanelPage extends StatelessWidget
                               onChanged: (value) {
                                 state.setSectionType(value!);
                               },
-                              items: [
-                                DropdownMenuItem(
-                                  value: LauncherSectionType.Category,
-                                  child: Text(localizations.category, style: Theme.of(context).textTheme.bodySmall)
-                                ),
-                                DropdownMenuItem(
-                                  value: LauncherSectionType.Spacer,
-                                  child: Text(localizations.spacer, style: Theme.of(context).textTheme.bodySmall)
-                                )
+                              options: [
+                                DropdownOption(LauncherSectionType.Category, localizations.category),
+                                DropdownOption(LauncherSectionType.Spacer, localizations.spacer),
                               ]
                             )
                         ),
@@ -221,7 +215,7 @@ class LauncherSectionPanelPage extends StatelessWidget
                   }
 
                   return Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
                     child: _ProActionButton(
                       label: localizations.save,
                       color: Colors.greenAccent[700]!,
@@ -411,15 +405,9 @@ class _CategorySettingsState extends State<_CategorySettings>
               });
               _notifyChange();
             },
-            items: [
-              DropdownMenuItem(
-                value: CategorySort.alphabetical,
-                child: Text(localizations.alphabetical, style: Theme.of(context).textTheme.bodySmall),
-              ),
-              DropdownMenuItem(
-                value: CategorySort.manual,
-                child: Text(localizations.manual, style: Theme.of(context).textTheme.bodySmall),
-              )
+            options: [
+              DropdownOption(CategorySort.alphabetical, localizations.alphabetical),
+              DropdownOption(CategorySort.manual, localizations.manual),
             ]
           )
         ),
@@ -434,15 +422,9 @@ class _CategorySettingsState extends State<_CategorySettings>
               });
               _notifyChange();
             },
-            items: [
-              DropdownMenuItem(
-                value: CategoryType.row,
-                child: Text(localizations.row, style: Theme.of(context).textTheme.bodySmall)
-              ),
-              DropdownMenuItem(
-                value: CategoryType.grid,
-                child: Text(localizations.grid, style: Theme.of(context).textTheme.bodySmall)
-              )
+            options: [
+              DropdownOption(CategoryType.row, localizations.row),
+              DropdownOption(CategoryType.grid, localizations.grid),
             ]
           )
         ),
@@ -452,13 +434,9 @@ class _CategorySettingsState extends State<_CategorySettings>
             Text(localizations.columnCount),
             _proDropdown<int>(
               value: _columnsCount,
-              items: [for (int i = 5; i <= 10; i++) i]
-                  .map(
-                    (value) => DropdownMenuItem(
-                  value: value,
-                  child: Text(value.toString(), style: Theme.of(context).textTheme.bodySmall),
-                ),
-              ).toList(),
+              options: [for (int i = 5; i <= 10; i++) i]
+                  .map((value) => DropdownOption(value, value.toString()))
+                  .toList(),
               onChanged: (value) {
                 setState(() {
                   _columnsCount = value!;
@@ -473,13 +451,9 @@ class _CategorySettingsState extends State<_CategorySettings>
             Text(localizations.rowHeight),
             _proDropdown<int>(
               value: _rowHeight,
-              items: [for (int i = 80; i <= 150; i += 10) i]
-                  .map(
-                    (value) => DropdownMenuItem(
-                  value: value,
-                  child: Text(value.toString(), style: Theme.of(context).textTheme.bodySmall),
-                ),
-              ).toList(),
+              options: [for (int i = 80; i <= 150; i += 10) i]
+                  .map((value) => DropdownOption(value, value.toString()))
+                  .toList(),
               onChanged: (value) {
                 setState(() {
                   _rowHeight = value!;
@@ -705,23 +679,31 @@ class _LauncherSpacerSettingsState extends State<_LauncherSpacerSettings>
 /// Dropdown con el mismo estilo "pro" (fondo propio, borde sutil, flecha
 /// a juego) que el resto del formulario, en vez del `DropdownButton` plano
 /// de Material que antes solo mostraba texto y una flechita diminuta.
+/// Una opción de [_proDropdown]: valor interno + texto a mostrar.
+class DropdownOption<T> {
+  final T value;
+  final String label;
+
+  const DropdownOption(this.value, this.label);
+}
+
 Widget _proDropdown<T>({
   required T value,
-  required List<DropdownMenuItem<T>> items,
+  required List<DropdownOption<T>> options,
   required ValueChanged<T?> onChanged,
   bool autofocus = false,
 }) =>
-    _ProDropdown<T>(value: value, items: items, onChanged: onChanged, autofocus: autofocus);
+    _ProDropdown<T>(value: value, options: options, onChanged: onChanged, autofocus: autofocus);
 
 class _ProDropdown<T> extends StatefulWidget {
   final T value;
-  final List<DropdownMenuItem<T>> items;
+  final List<DropdownOption<T>> options;
   final ValueChanged<T?> onChanged;
   final bool autofocus;
 
   const _ProDropdown({
     required this.value,
-    required this.items,
+    required this.options,
     required this.onChanged,
     required this.autofocus,
   });
@@ -745,6 +727,8 @@ class _ProDropdownState<T> extends State<_ProDropdown<T>> {
 
   @override
   Widget build(BuildContext context) {
+    final Color accent = context.select<SettingsService, Color>((s) => s.highlightColor);
+
     return Container(
       margin: const EdgeInsets.only(top: 4),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
@@ -766,7 +750,21 @@ class _ProDropdownState<T> extends State<_ProDropdown<T>> {
           ),
           dropdownColor: const Color(0xFF1C212B),
           borderRadius: BorderRadius.circular(10),
-          items: widget.items,
+          // El botón cerrado solo muestra el texto plano del valor elegido:
+          // el "chip" con borde de acento es para distinguir la opción
+          // seleccionada dentro de la lista desplegada, no para el botón.
+          selectedItemBuilder: (context) => widget.options
+              .map((option) => Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(option.label, style: Theme.of(context).textTheme.bodySmall),
+                  ))
+              .toList(),
+          items: widget.options
+              .map((option) => DropdownMenuItem<T>(
+                    value: option.value,
+                    child: _DropdownChip(label: option.label, selected: option.value == widget.value, accent: accent),
+                  ))
+              .toList(),
           onChanged: (value) {
             widget.onChanged(value);
             WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -775,6 +773,38 @@ class _ProDropdownState<T> extends State<_ProDropdown<T>> {
               }
             });
           },
+        ),
+      ),
+    );
+  }
+}
+
+/// Una opción dentro de la lista desplegada de [_proDropdown], con el
+/// mismo lenguaje visual (fondo oscuro, acento del tema) que el resto del
+/// formulario, en vez de la fila plana por defecto de Material.
+class _DropdownChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final Color accent;
+
+  const _DropdownChip({required this.label, required this.selected, required this.accent});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: selected ? accent.withOpacity(0.22) : Colors.transparent,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: selected ? accent : Colors.transparent, width: 1.4),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.bodySmall!.copyWith(
+          color: selected ? Colors.white : Colors.white.withOpacity(0.75),
+          fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
         ),
       ),
     );
