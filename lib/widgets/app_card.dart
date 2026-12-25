@@ -101,6 +101,8 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
       onLongPress: (key) => _onLongPress(context, key),
       builder: (context) {
         final bool shouldHighlight = _shouldHighlight(context);
+        final Color themeAccent = context.select<SettingsService, Color>((s) => s.highlightColor);
+        final Color accent = CategoryHeader.accentFor(widget.category, themeAccent: themeAccent);
 
         return AspectRatio(
           aspectRatio: 16 / 9,
@@ -109,6 +111,17 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
             curve: Curves.easeOut,
             transformAlignment: Alignment.center,
             transform: _scaleTransform(context),
+            // Resplandor de foco que se proyecta hacia afuera de la tarjeta:
+            // va en este Container (no clippeado), a diferencia del borde de
+            // highlightColor de más abajo, que vive dentro del Material con
+            // clipBehavior y por eso nunca se ve fuera del borde de la
+            // tarjeta.
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              boxShadow: shouldHighlight
+                  ? [BoxShadow(color: accent.withOpacity(0.55), blurRadius: 22, spreadRadius: 2)]
+                  : const [],
+            ),
             child: Material(
               borderRadius: BorderRadius.circular(8),
               clipBehavior: Clip.antiAlias,
