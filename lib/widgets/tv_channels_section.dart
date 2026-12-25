@@ -174,6 +174,32 @@ class _TvProgramCardState extends State<_TvProgramCard> {
 
   void _onHighlightModeChanged(FocusHighlightMode _) => setState(() {});
 
+  /// Recorre todos los scrollables ancestros (el ListView horizontal de la
+  /// fila y, por encima, el de la página) para que la tarjeta enfocada quede
+  /// completamente visible en ambos, no solo en el más cercano.
+  static void _ensureVisible(BuildContext context) {
+    RenderObject? targetRenderObject;
+    BuildContext current = context;
+    ScrollableState? scrollable = Scrollable.maybeOf(current);
+
+    while (scrollable != null) {
+      final bool isHorizontal = axisDirectionToAxis(scrollable.axisDirection) == Axis.horizontal;
+      final RenderObject object = current.findRenderObject()!;
+
+      scrollable.position.ensureVisible(
+        object,
+        alignment: isHorizontal ? 16 / scrollable.position.viewportDimension : 0.5,
+        curve: Curves.easeInOut,
+        duration: Duration(milliseconds: isHorizontal ? 220 : 100),
+        targetRenderObject: targetRenderObject,
+      );
+
+      targetRenderObject ??= context.findRenderObject();
+      current = scrollable.context;
+      scrollable = Scrollable.maybeOf(current);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final Color accent = context.select<SettingsService, Color>((s) => s.highlightColor);
@@ -189,7 +215,18 @@ class _TvProgramCardState extends State<_TvProgramCard> {
           highlightColor: Colors.transparent,
           borderRadius: BorderRadius.circular(12),
           onTap: () => widget.appsService.launchProgram(widget.program),
-          onFocusChange: (focused) => setState(() => _hasFocus = focused),
+          onFocusChange: (focused) {
+            setState(() => _hasFocus = focused);
+            if (focused) {
+              // Igual que en AppCard: sin este recorrido manual, al enfocar
+              // una tarjeta aquí solo se desplaza el ListView horizontal de
+              // la propia fila, nunca la página. La fila entera puede quedar
+              // a medias entre el banner y la siguiente sección.
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (context.mounted) _ensureVisible(context);
+              });
+            }
+          },
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeOut,
