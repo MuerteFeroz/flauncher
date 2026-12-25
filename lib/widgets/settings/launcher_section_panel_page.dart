@@ -397,7 +397,7 @@ class _CategorySettingsState extends State<_CategorySettings>
         _listTile(
           context,
           Text(localizations.sort),
-          _proDropdown<CategorySort>(
+          _proChipSelector<CategorySort>(
             value: _categorySort,
             onChanged: (value) {
               setState(() {
@@ -414,7 +414,7 @@ class _CategorySettingsState extends State<_CategorySettings>
         _listTile(
           context,
           Text(localizations.layout),
-          _proDropdown<CategoryType>(
+          _proChipSelector<CategoryType>(
             value: _categoryType,
             onChanged: (value) {
               setState(() {
@@ -432,7 +432,7 @@ class _CategorySettingsState extends State<_CategorySettings>
           _listTile(
             context,
             Text(localizations.columnCount),
-            _proDropdown<int>(
+            _proChipSelector<int>(
               value: _columnsCount,
               options: [for (int i = 5; i <= 10; i++) i]
                   .map((value) => DropdownOption(value, value.toString()))
@@ -449,7 +449,7 @@ class _CategorySettingsState extends State<_CategorySettings>
           _listTile(
             context,
             Text(localizations.rowHeight),
-            _proDropdown<int>(
+            _proChipSelector<int>(
               value: _rowHeight,
               options: [for (int i = 80; i <= 150; i += 10) i]
                   .map((value) => DropdownOption(value, value.toString()))
@@ -773,6 +773,92 @@ class _ProDropdownState<T> extends State<_ProDropdown<T>> {
               }
             });
           },
+        ),
+      ),
+    );
+  }
+}
+
+/// Selector de chips seleccionables, en reemplazo de un `_proDropdown`
+/// para campos de pocas opciones (Orden, Distribución, Row Height,
+/// Columnas): sin menú desplegable, todas las opciones están siempre a
+/// la vista y se eligen con un toque directo, igual que los swatches de
+/// color de más arriba en este mismo formulario.
+Widget _proChipSelector<T>({
+  required T value,
+  required List<DropdownOption<T>> options,
+  required ValueChanged<T?> onChanged,
+  bool autofocus = false,
+}) =>
+    Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (int i = 0; i < options.length; i++)
+            _ChipOptionButton<T>(
+              option: options[i],
+              selected: options[i].value == value,
+              autofocus: autofocus && i == 0,
+              onTap: () => onChanged(options[i].value),
+            ),
+        ],
+      ),
+    );
+
+class _ChipOptionButton<T> extends StatefulWidget {
+  final DropdownOption<T> option;
+  final bool selected;
+  final bool autofocus;
+  final VoidCallback onTap;
+
+  const _ChipOptionButton({
+    required this.option,
+    required this.selected,
+    required this.autofocus,
+    required this.onTap,
+  });
+
+  @override
+  State<_ChipOptionButton<T>> createState() => _ChipOptionButtonState<T>();
+}
+
+class _ChipOptionButtonState<T> extends State<_ChipOptionButton<T>> {
+  bool _hasFocus = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color accent = context.select<SettingsService, Color>((s) => s.highlightColor);
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      autofocus: widget.autofocus,
+      focusColor: Colors.transparent,
+      hoverColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      onFocusChange: (focused) => setState(() => _hasFocus = focused),
+      onTap: widget.onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: widget.selected ? accent.withOpacity(0.22) : const Color(0xFF1C212B),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: widget.selected ? accent : (_hasFocus ? Colors.white : Colors.white.withOpacity(0.12)),
+            width: widget.selected ? 1.4 : (_hasFocus ? 2 : 1),
+          ),
+          boxShadow: _hasFocus
+              ? [BoxShadow(color: accent.withOpacity(0.5), blurRadius: 14, spreadRadius: 1)]
+              : null,
+        ),
+        child: Text(
+          widget.option.label,
+          style: Theme.of(context).textTheme.bodySmall!.copyWith(
+            color: widget.selected ? Colors.white : Colors.white.withOpacity(0.75),
+            fontWeight: widget.selected ? FontWeight.w600 : FontWeight.normal,
+          ),
         ),
       ),
     );
