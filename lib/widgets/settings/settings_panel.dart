@@ -21,6 +21,7 @@ import 'package:flauncher/widgets/settings/appearance_panel_page.dart';
 import 'package:flauncher/widgets/settings/applications_panel_page.dart';
 import 'package:flauncher/widgets/settings/launcher_sections_panel_page.dart';
 import 'package:flauncher/widgets/settings/gradient_panel_page.dart';
+import 'package:flauncher/widgets/settings/home_screen_panel_page.dart';
 import 'package:flauncher/widgets/settings/launcher_section_panel_page.dart';
 import 'package:flauncher/widgets/settings/remote_control_panel_page.dart';
 import 'package:flauncher/widgets/settings/settings_panel_page.dart';
@@ -71,6 +72,8 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 return MaterialPageRoute(builder: (_) => AppearancePanelPage());
               case RemoteControlPanelPage.routeName:
                 return MaterialPageRoute(builder: (_) => RemoteControlPanelPage());
+              case HomeScreenPanelPage.routeName:
+                return MaterialPageRoute(builder: (_) => HomeScreenPanelPage());
               default:
                 throw ArgumentError.value(settings.name, "settings.name", "Route not supported.");
             }

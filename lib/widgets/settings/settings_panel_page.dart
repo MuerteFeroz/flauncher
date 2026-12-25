@@ -22,6 +22,7 @@ import 'package:flauncher/widgets/settings/appearance_panel_page.dart';
 import 'package:flauncher/widgets/settings/applications_panel_page.dart';
 import 'package:flauncher/widgets/settings/launcher_sections_panel_page.dart';
 import 'package:flauncher/widgets/settings/flauncher_about_dialog.dart';
+import 'package:flauncher/widgets/settings/home_screen_panel_page.dart';
 import 'package:flauncher/widgets/settings/remote_control_panel_page.dart';
 import 'package:flauncher/widgets/settings/settings_section_header.dart';
 import 'package:flauncher/widgets/settings/status_bar_panel_page.dart';
@@ -78,6 +79,12 @@ class SettingsPanelPage extends StatelessWidget {
                   title: localizations.statusBar,
                   subtitle: "Reloj, fecha y comportamiento de la barra superior",
                   onPressed: () => Navigator.of(context).pushNamed(StatusBarPanelPage.routeName),
+                ),
+                SettingsNavTile(
+                  icon: Icons.dashboard_customize_outlined,
+                  title: "Pantalla de inicio",
+                  subtitle: "Tamaño de tarjetas, apps por fila y oscurecimiento",
+                  onPressed: () => Navigator.of(context).pushNamed(HomeScreenPanelPage.routeName),
                 ),
                 const SettingsSectionHeader("Sistema y preferencias"),
                 SettingsNavTile(

@@ -486,6 +486,35 @@ class AppsService extends ChangeNotifier
     }
   }
 
+  /// Aplica una misma cantidad de columnas a todas las secciones de tipo
+  /// grilla, para el ajuste global "Aplicaciones por fila". Cada sección
+  /// sigue teniendo su propio valor guardado (se puede personalizar
+  /// individualmente después); esto solo escribe el mismo valor en todas.
+  Future<void> setColumnsCountForAllGridCategories(int columnsCount) async {
+    for (final category in categories.where((c) => c.type == CategoryType.grid)) {
+      await updateCategory(
+        category.id, category.name, category.sort, category.type,
+        columnsCount, category.rowHeight,
+        color: category.color, shouldNotifyListeners: false,
+      );
+    }
+    notifyListeners();
+  }
+
+  /// Igual que [setColumnsCountForAllGridCategories] pero para la altura de
+  /// fila de las secciones de tipo fila, usado por el ajuste global
+  /// "Tamaño de tarjeta".
+  Future<void> setRowHeightForAllRowCategories(int rowHeight) async {
+    for (final category in categories.where((c) => c.type == CategoryType.row)) {
+      await updateCategory(
+        category.id, category.name, category.sort, category.type,
+        category.columnsCount, rowHeight,
+        color: category.color, shouldNotifyListeners: false,
+      );
+    }
+    notifyListeners();
+  }
+
   Future<void> addSpacer(int height) async
   {
     int order = launcherSections.length;

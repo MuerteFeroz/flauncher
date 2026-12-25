@@ -279,13 +279,16 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
         else {
           return const Padding(
             padding: EdgeInsets.all(8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                CircularProgressIndicator(),
-                SizedBox(height: 0, width: 16),
-                Text("Loading")
-              ],
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+                  SizedBox(height: 0, width: 16),
+                  Text("Loading")
+                ],
+              ),
             ),
           );
         }

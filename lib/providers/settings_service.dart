@@ -20,8 +20,9 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:flauncher/app_colors.dart';
+import 'package:flauncher/models/category.dart';
 import 'package:flauncher/widgets/settings/back_button_actions.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' hide Category;
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _appHighlightAnimationEnabledKey = "app_highlight_animation_enabled";
@@ -35,6 +36,9 @@ const _showCategoryTitles = "show_category_titles";
 const _showDateInStatusBar = "show_date_in_status_bar";
 const _showTimeInStatusBar = "show_time_in_status_bar";
 const _timeFormat = "time_format";
+const _cardSizeRowHeightKey = "card_size_row_height";
+const _appsPerRowKey = "apps_per_row";
+const _backgroundDarkeningKey = "background_darkening";
 
 class SettingsService extends ChangeNotifier {
   static final defaultDateFormat = "EEEE d";
@@ -66,6 +70,18 @@ class SettingsService extends ChangeNotifier {
   String get dateFormat => _sharedPreferences.getString(_dateFormat) ?? defaultDateFormat;
 
   String get timeFormat => _sharedPreferences.getString(_timeFormat) ?? defaultTimeFormat;
+
+  /// Última altura de tarjeta (px) aplicada en bloque a las secciones de
+  /// tipo fila mediante el ajuste "Tamaño de tarjeta". Solo se usa para
+  /// resaltar el botón seleccionado; cada sección guarda su propio valor.
+  int get cardSizeRowHeight => _sharedPreferences.getInt(_cardSizeRowHeightKey) ?? Category.RowHeight;
+
+  /// Última cantidad de columnas aplicada en bloque a las secciones de tipo
+  /// grilla mediante el ajuste "Aplicaciones por fila".
+  int get appsPerRow => _sharedPreferences.getInt(_appsPerRowKey) ?? Category.ColumnsCount;
+
+  /// Oscurecimiento adicional sobre el fondo/fondo de pantalla, de 0 a 100.
+  int get backgroundDarkening => _sharedPreferences.getInt(_backgroundDarkeningKey) ?? 0;
 
   SettingsService(
     this._sharedPreferences
@@ -125,5 +141,20 @@ class SettingsService extends ChangeNotifier {
 
   Future<void> setShowTimeInStatusBar(bool show) async {
     return set(_showTimeInStatusBar, show);
+  }
+
+  Future<void> setCardSizeRowHeight(int rowHeight) async {
+    await _sharedPreferences.setInt(_cardSizeRowHeightKey, rowHeight);
+    notifyListeners();
+  }
+
+  Future<void> setAppsPerRow(int columnsCount) async {
+    await _sharedPreferences.setInt(_appsPerRowKey, columnsCount);
+    notifyListeners();
+  }
+
+  Future<void> setBackgroundDarkening(int percent) async {
+    await _sharedPreferences.setInt(_backgroundDarkeningKey, percent);
+    notifyListeners();
   }
 }

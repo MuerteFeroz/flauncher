@@ -20,6 +20,7 @@
 import 'package:flauncher/custom_traversal_policy.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/launcher_state.dart';
+import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/widgets/apps_grid.dart';
 import 'package:flauncher/widgets/category_row.dart';
@@ -43,6 +44,14 @@ class FLauncher extends StatelessWidget {
       children: [
         Consumer<WallpaperService>(
           builder: (_, wallpaperService, __) => _wallpaper(context, wallpaperService)
+        ),
+        IgnorePointer(
+          child: Selector<SettingsService, int>(
+            selector: (_, settings) => settings.backgroundDarkening,
+            builder: (_, darkening, __) => darkening == 0
+                ? const SizedBox.shrink()
+                : Container(color: Colors.black.withOpacity(darkening / 100)),
+          ),
         ),
         Consumer<LauncherState>(
           builder: (_, state, child) => Visibility(
