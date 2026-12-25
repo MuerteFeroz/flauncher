@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/focused_app_notifier.dart';
 import 'package:flauncher/providers/settings_service.dart';
+import 'package:flauncher/widgets/category_header.dart';
 import 'package:flauncher/widgets/focus_keyboard_listener.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -62,14 +63,16 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
 
   void _focusHighlightModeChanged(FocusHighlightMode _) => setState(() {});
 
-  List<App> get _candidates {
+  Category? get _sourceCategory {
     for (final section in widget.appsService.launcherSections) {
       if (section is Category && section.name == "Favoritos") {
-        return section.applications;
+        return section;
       }
     }
-    return const [];
+    return null;
   }
+
+  List<App> get _candidates => _sourceCategory?.applications ?? const [];
 
   void _maybeReload() {
     final candidates = _candidates;
@@ -179,19 +182,18 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
     }
 
     final item = _items[_index];
+    final category = _sourceCategory;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
-      child: Align(
-        alignment: Alignment.topLeft,
-        child: FractionallySizedBox(
-          widthFactor: 0.5,
-          alignment: Alignment.topLeft,
-          child: FocusKeyboardListener(
+      child: FocusKeyboardListener(
         onPressed: (key) => _onPressed(key),
         builder: (context) {
           final bool highlighted = _hasFocus && FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
           final Color highlightColor = context.select<SettingsService, Color>((s) => s.highlightColor);
+          final Color categoryAccent = category != null
+              ? CategoryHeader.accentFor(category, themeAccent: highlightColor)
+              : highlightColor;
 
           return InkWell(
             focusColor: Colors.transparent,
@@ -211,7 +213,11 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(13),
                 child: AspectRatio(
-                  aspectRatio: 2,
+                  // Banner a todo el ancho (antes ocupaba solo la mitad):
+                  // una relación más panorámica le da más presencia, al
+                  // estilo del carrusel superior del menú nativo del TV box,
+                  // sin que la franja de texto quede desproporcionadamente alta.
+                  aspectRatio: 3.4,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -237,10 +243,10 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
                               begin: Alignment.centerLeft,
                               end: Alignment.centerRight,
                               colors: [
-                                Color.lerp(Colors.black, highlightColor, 0.18)!.withOpacity(0.65),
+                                Color.lerp(Colors.black, highlightColor, 0.18)!.withOpacity(0.75),
                                 Colors.transparent,
                               ],
-                              stops: const [0.0, 0.65],
+                              stops: const [0.0, 0.5],
                             ),
                           ),
                         ),
@@ -261,71 +267,103 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
                         ),
                       ),
                       Positioned(
-                        left: 24,
-                        right: 24,
-                        bottom: 18,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              "DESTACADO",
-                              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                color: Color.lerp(Colors.white, highlightColor, 0.5),
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 2,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              item.app.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                shadows: const [Shadow(color: Colors.black87, offset: Offset(1, 1), blurRadius: 10)],
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Row(
+                        left: 28,
+                        bottom: 22,
+                        // Limita el ancho del texto: con el banner a pantalla
+                        // completa, dejarlo estirarse hasta el otro extremo
+                        // lo alejaría demasiado de la imagen que describe.
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 480),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Symbols.play_arrow_rounded, color: Color.lerp(Colors.black, highlightColor, 0.65), size: 18),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    "Abrir",
-                                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                                      color: Color.lerp(Colors.black, highlightColor, 0.65),
-                                      fontWeight: FontWeight.bold,
+                                  Container(
+                                    width: 4,
+                                    height: 14,
+                                    decoration: BoxDecoration(
+                                      color: categoryAccent,
+                                      borderRadius: BorderRadius.circular(2),
                                     ),
                                   ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    "DESTACADO",
+                                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      letterSpacing: 2,
+                                    ),
+                                  ),
+                                  if (category != null) ...[
+                                    Text(
+                                      "  ·  ",
+                                      style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Colors.white38),
+                                    ),
+                                    Text(
+                                      category.name,
+                                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                        color: Colors.white60,
+                                        letterSpacing: 1,
+                                      ),
+                                    ),
+                                  ],
                                 ],
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 8),
+                              Text(
+                                item.app.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  shadows: const [Shadow(color: Colors.black87, offset: Offset(1, 1), blurRadius: 10)],
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Symbols.play_arrow_rounded, color: Color.lerp(Colors.black, highlightColor, 0.65), size: 18),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      "Abrir",
+                                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                        color: Color.lerp(Colors.black, highlightColor, 0.65),
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                       if (_items.length > 1)
                         Positioned(
-                          right: 16,
-                          bottom: 16,
+                          right: 20,
+                          bottom: 20,
                           child: Row(
                             children: [
                               for (int i = 0; i < _items.length; i++)
                                 Container(
                                   margin: const EdgeInsets.only(left: 6),
-                                  width: i == _index ? 18 : 6,
-                                  height: 6,
+                                  width: i == _index ? 22 : 7,
+                                  height: 7,
                                   decoration: BoxDecoration(
                                     color: i == _index ? Color.lerp(Colors.white, highlightColor, 0.4) : Colors.white38,
-                                    borderRadius: BorderRadius.circular(3),
+                                    borderRadius: BorderRadius.circular(3.5),
                                   ),
                                 ),
                             ],
@@ -338,8 +376,6 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
             ),
           );
         },
-          ),
-        ),
       ),
     );
   }
