@@ -28,10 +28,13 @@ import android.graphics.drawable.Drawable;
 import android.net.ConnectivityManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Pair;
 
 import androidx.annotation.NonNull;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import io.flutter.embedding.android.FlutterActivity;
 import io.flutter.embedding.engine.FlutterEngine;
@@ -59,6 +62,19 @@ public class MainActivity extends FlutterActivity
     private final String NETWORK_EVENT_CHANNEL = "me.efesser.flauncher/event_network";
 
     private final ExecutorService tvChannelsExecutor = Executors.newCachedThreadPool();
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        // Permiso en tiempo de ejecución (no alcanza con declararlo en el manifest):
+        // sin él, TvContract.WatchNextPrograms/Channels solo devuelve las propias
+        // filas del launcher (siempre vacías) en vez de las que publican otras apps.
+        if (ContextCompat.checkSelfPermission(this, "android.permission.READ_TV_LISTINGS")
+                != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, new String[]{"android.permission.READ_TV_LISTINGS"}, 1);
+        }
+    }
 
     @Override
     public void configureFlutterEngine(@NonNull FlutterEngine flutterEngine)

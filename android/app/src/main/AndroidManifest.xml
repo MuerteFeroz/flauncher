@@ -32,6 +32,10 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA" />
+    <!-- Permiso en tiempo de ejecución (Android 11+) para leer los "Canales"/Watch
+         Next que publican OTRAS apps (Netflix, Prime, etc.): sin él, el sistema solo
+         devuelve las filas propias del launcher, que siempre están vacías. -->
+    <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
 
     <queries>
         <intent>
