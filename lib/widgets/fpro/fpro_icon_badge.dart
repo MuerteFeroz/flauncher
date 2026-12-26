@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'package:flauncher/widgets/fpro/fpro_tokens.dart';
 import 'package:flutter/material.dart';
 
 /// Insignia de ícono "pro" de Ajustes: cuadro 40x40 con fondo tintado en el
@@ -42,8 +43,8 @@ class FProIconBadge extends StatelessWidget {
         height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: color.withOpacity(0.16),
-          borderRadius: BorderRadius.circular(10),
+          color: color.withOpacity(FProTokens.badgeBackgroundOpacity),
+          borderRadius: BorderRadius.circular(FProTokens.radiusChip),
         ),
         child: Icon(icon, color: color, size: iconSize),
       );

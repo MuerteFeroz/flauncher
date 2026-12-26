@@ -17,6 +17,7 @@
  */
 
 import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
+import 'package:flauncher/widgets/fpro/fpro_tokens.dart';
 import 'package:flutter/material.dart';
 
 /// Borde de foco "pro" sobre contenido con imagen (banner destacado,
@@ -33,11 +34,11 @@ class FProFocusBorder {
   static BoxDecoration of({
     required bool active,
     required Color color,
-    double radius = 12,
-    double width = 2,
-    double blurRadius = 14,
-    double spreadRadius = 1,
-    double glowOpacity = 0.35,
+    double radius = FProTokens.radiusFocusBorder,
+    double width = FProTokens.borderWidthFocus,
+    double blurRadius = FProTokens.glowBlurStandard,
+    double spreadRadius = FProTokens.glowSpreadStandard,
+    double glowOpacity = FProTokens.glowOpacityOverImage,
     Color borderColor = Colors.white,
   }) =>
       BoxDecoration(

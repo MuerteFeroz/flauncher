@@ -17,6 +17,7 @@
  */
 
 import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
+import 'package:flauncher/widgets/fpro/fpro_tokens.dart';
 import 'package:flutter/material.dart';
 
 /// Botón de acción con estilo "pro": a diferencia de un `ElevatedButton` o
@@ -78,18 +79,23 @@ class _FProActionButtonState extends State<FProActionButton> {
         onFocusChange: (hasFocus) => setState(() => _hasFocus = hasFocus),
         onTap: widget.onPressed,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 120),
+          duration: FProTokens.animationFast,
           padding: const EdgeInsets.symmetric(vertical: 9),
           decoration: BoxDecoration(
             color: background,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(FProTokens.radiusCard),
             border: Border.all(
               color: _hasFocus
                   ? Colors.white
                   : (widget.filled ? Colors.transparent : Colors.white.withOpacity(0.18)),
-              width: 2,
+              width: FProTokens.borderWidthFocus,
             ),
-            boxShadow: FProFocusGlow.of(active: _hasFocus, color: widget.color, blurRadius: 18, opacity: 0.55),
+            boxShadow: FProFocusGlow.of(
+              active: _hasFocus,
+              color: widget.color,
+              blurRadius: FProTokens.glowBlurStrong,
+              opacity: FProTokens.glowOpacityActionButton,
+            ),
           ),
           alignment: Alignment.center,
           child: Text(

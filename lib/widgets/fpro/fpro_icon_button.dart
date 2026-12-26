@@ -18,6 +18,7 @@
 
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
+import 'package:flauncher/widgets/fpro/fpro_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -43,7 +44,7 @@ class FProIconButton extends StatefulWidget {
     this.color,
     this.autofocus = false,
     this.size = 40,
-    this.restOpacity = 0.14,
+    this.restOpacity = FProTokens.idleBackgroundOpacityIconButton,
   });
 
   @override
@@ -63,7 +64,7 @@ class _FProIconButtonState extends State<FProIconButton> {
       color: Colors.transparent,
       child: InkWell(
         autofocus: widget.autofocus,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(FProTokens.radiusChip),
         focusColor: Colors.transparent,
         hoverColor: Colors.transparent,
         highlightColor: Colors.transparent,
@@ -71,14 +72,16 @@ class _FProIconButtonState extends State<FProIconButton> {
         onTap: widget.onPressed,
         onFocusChange: (focused) => setState(() => _hasFocus = focused),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
+          duration: FProTokens.animationStandard,
           width: widget.size,
           height: widget.size,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: accent.withOpacity(enabled ? (active ? 0.3 : widget.restOpacity) : 0.05),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: active ? accent : Colors.transparent, width: 2),
+            color: accent.withOpacity(enabled
+                ? (active ? FProTokens.activeBackgroundOpacityIconButton : widget.restOpacity)
+                : FProTokens.disabledBackgroundOpacityIconButton),
+            borderRadius: BorderRadius.circular(FProTokens.radiusChip),
+            border: Border.all(color: active ? accent : Colors.transparent, width: FProTokens.borderWidthFocus),
             boxShadow: FProFocusGlow.of(active: active, color: accent),
           ),
           child: Icon(widget.icon, color: enabled ? accent : Colors.white24, size: 20),

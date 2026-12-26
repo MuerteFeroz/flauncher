@@ -17,6 +17,7 @@
  */
 
 import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
+import 'package:flauncher/widgets/fpro/fpro_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -43,7 +44,7 @@ class FProColorSwatch extends StatefulWidget {
     required this.onTap,
     this.autofocus = false,
     this.size = 40,
-    this.glowBlurRadius = 14,
+    this.glowBlurRadius = FProTokens.glowBlurStandard,
     this.autoIconColor = Colors.white,
   });
 
@@ -65,7 +66,7 @@ class _FProColorSwatchState extends State<FProColorSwatch> {
       onTap: widget.onTap,
       onFocusChange: (focused) => setState(() => _hasFocus = focused),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
+        duration: FProTokens.animationStandard,
         width: widget.size,
         height: widget.size,
         alignment: Alignment.center,
@@ -74,14 +75,14 @@ class _FProColorSwatchState extends State<FProColorSwatch> {
           color: widget.displayColor,
           border: Border.all(
             color: widget.selected ? Colors.white : (_hasFocus ? Colors.white : Colors.transparent),
-            width: widget.selected ? 3 : 2,
+            width: widget.selected ? FProTokens.borderWidthSelectedSwatch : FProTokens.borderWidthFocus,
           ),
           boxShadow: FProFocusGlow.of(
             active: _hasFocus,
             color: widget.displayColor,
             blurRadius: widget.glowBlurRadius,
-            spreadRadius: 2,
-            opacity: 0.85,
+            spreadRadius: FProTokens.glowSpreadSwatch,
+            opacity: FProTokens.glowOpacitySwatch,
           ),
         ),
         child: widget.color == null

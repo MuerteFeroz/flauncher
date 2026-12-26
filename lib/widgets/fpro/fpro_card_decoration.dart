@@ -18,6 +18,7 @@
 
 import 'package:flauncher/app_colors.dart';
 import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
+import 'package:flauncher/widgets/fpro/fpro_tokens.dart';
 import 'package:flutter/material.dart';
 
 /// Decoración de tarjeta "pro" de Ajustes: fondo [FLauncherColors.surface] y
@@ -27,8 +28,8 @@ class FProCardDecoration {
   FProCardDecoration._();
 
   static BoxDecoration plain({
-    double radius = 14,
-    double borderOpacity = 0.07,
+    double radius = FProTokens.radiusCard,
+    double borderOpacity = FProTokens.idleBorderOpacityCard,
     List<BoxShadow>? boxShadow,
   }) =>
       BoxDecoration(
@@ -47,18 +48,18 @@ class FProCardDecoration {
   static BoxDecoration focusable({
     required bool active,
     required Color accent,
-    double radius = 14,
-    double idleBorderOpacity = 0.07,
-    double blurRadius = 18,
-    double spreadRadius = 1,
-    double glowOpacity = 0.45,
+    double radius = FProTokens.radiusCard,
+    double idleBorderOpacity = FProTokens.idleBorderOpacityCard,
+    double blurRadius = FProTokens.glowBlurStrong,
+    double spreadRadius = FProTokens.glowSpreadStandard,
+    double glowOpacity = FProTokens.glowOpacityStandard,
   }) =>
       BoxDecoration(
         color: FLauncherColors.surface,
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(
           color: active ? accent : Colors.white.withOpacity(idleBorderOpacity),
-          width: active ? 2 : 1,
+          width: active ? FProTokens.borderWidthFocus : FProTokens.borderWidthIdleThin,
         ),
         boxShadow: FProFocusGlow.of(
           active: active,
@@ -78,16 +79,20 @@ class FProCardDecoration {
     required bool selected,
     required bool hasFocus,
     required Color accent,
-    double radius = 10,
-    double selectedFillOpacity = 0.2,
-    double glowOpacity = 0.5,
+    double radius = FProTokens.radiusChip,
+    double selectedFillOpacity = FProTokens.selectableFillOpacity,
+    double glowOpacity = FProTokens.glowOpacitySelectable,
   }) =>
       BoxDecoration(
         color: selected ? accent.withOpacity(selectedFillOpacity) : const Color(0xFF1C212B),
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(
-          color: selected ? accent : (hasFocus ? Colors.white : Colors.white.withOpacity(0.12)),
-          width: selected ? 1.4 : (hasFocus ? 2 : 1),
+          color: selected
+              ? accent
+              : (hasFocus ? Colors.white : Colors.white.withOpacity(FProTokens.idleBorderOpacitySelectable)),
+          width: selected
+              ? FProTokens.borderWidthSelectedAccent
+              : (hasFocus ? FProTokens.borderWidthFocus : FProTokens.borderWidthIdleThin),
         ),
         boxShadow: FProFocusGlow.of(active: hasFocus, color: accent, opacity: glowOpacity),
       );

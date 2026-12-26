@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'package:flauncher/widgets/fpro/fpro_tokens.dart';
 import 'package:flutter/material.dart';
 
 /// Primer bloque del sistema de diseño "FPro*": el resplandor de foco (halo
@@ -30,9 +31,9 @@ abstract final class FProFocusGlow {
   static List<BoxShadow>? of({
     required bool active,
     required Color color,
-    double blurRadius = 14,
-    double spreadRadius = 1,
-    double opacity = 0.45,
+    double blurRadius = FProTokens.glowBlurStandard,
+    double spreadRadius = FProTokens.glowSpreadStandard,
+    double opacity = FProTokens.glowOpacityStandard,
   }) {
     if (!active) return null;
     return [BoxShadow(color: color.withOpacity(opacity), blurRadius: blurRadius, spreadRadius: spreadRadius)];
