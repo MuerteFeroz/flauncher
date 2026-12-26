@@ -58,8 +58,15 @@ class _FProActionButtonState extends State<FProActionButton> {
     final Color background = widget.filled
         ? (enabled ? widget.color : Colors.white.withOpacity(0.08))
         : Colors.transparent;
+    // Con fondo sólido el color de texto se decide por la luminancia de
+    // widget.color: un verde o amarillo claro con texto blanco fijo cae por
+    // debajo de 4.5:1 de contraste (p. ej. greenAccent[700] da ~2.2:1).
     final Color textColor = widget.filled
-        ? (enabled ? Colors.white : Colors.white.withOpacity(0.35))
+        ? (enabled
+            ? (ThemeData.estimateBrightnessForColor(widget.color) == Brightness.light
+                ? Colors.black87
+                : Colors.white)
+            : Colors.white.withOpacity(0.35))
         : (enabled ? Colors.white.withOpacity(0.85) : Colors.white.withOpacity(0.3));
 
     return Material(

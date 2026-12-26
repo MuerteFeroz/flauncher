@@ -154,7 +154,7 @@ más lenta), sobrescriba el resultado de la más nueva al terminar después.
 **Veredicto confirmado mediante lectura de código** (no reproducido con un test que fuerce el
 timing). Fix propuesto por ChatGPT (token de generación) es razonable y de bajo riesgo.
 
-### FPRO-04 — Selección vs. foco en `FProCardDecoration.selectable` — **Requiere más información**
+### FPRO-04 — Selección vs. foco en `FProCardDecoration.selectable` — **Verificado en dispositivo: no es un problema real**
 
 Código actual (post `6f735a5`):
 ```dart
@@ -165,43 +165,51 @@ border: Border.all(
 boxShadow: FProFocusGlow.of(active: hasFocus, color: accent, opacity: glowOpacity),
 ```
 El halo (`boxShadow`) ya depende solo de `hasFocus`, no de `selected` — es decir, un chip
-seleccionado que además recibe foco **sí** muestra el halo (no está bloqueado). Lo que sí es
-cierto: si está `selected` pero NO tiene foco, el borde es del color de acento (grosor 1.4) en vez
-del borde "neutro de foco"; y si tiene foco pero no está seleccionado, el borde es blanco (grosor
-2) — son visualmente distinguibles entre sí, lo cual ya cumple parcialmente lo que pide ChatGPT.
-Dicho esto, **no hay un caso visual separado para "seleccionado + enfocado"**: ChatGPT pide que
-ese estado "conserve ambos indicadores" con claridad; hoy el borde en ese caso es `color: accent`
-(width 1.4) — el mismo que "solo seleccionado" — y lo único que cambia es que aparece el halo.
-Es ambiguo si un borde de acento + halo se distingue bien de un borde de acento sin halo a 3 metros
-de una TV. **No lo descarto ni lo confirmo sin verlo en el dispositivo real** con un selector que
-tenga foco y selección simultáneos (hoy no hay ninguno en pantalla al mismo tiempo porque el
-foco inicial no coincide con el valor seleccionado salvo que el usuario navegue ahí).
+seleccionado que además recibe foco **sí** muestra el halo (no está bloqueado).
 
-### FPRO-05 — Robustez de scroll/`_ensureVisibleLeftAnchored` — **Requiere más información**
+**Verificación en el dispositivo real** (Secciones → Modificar sección → Distribución, con "Fila"
+seleccionado y foco navegado hasta él con el mando): el estado "seleccionado + enfocado" se ve
+claramente distinto de "solo seleccionado" — el halo de `FProFocusGlow` añade un resplandor difuso
+alrededor de toda la tarjeta que no está presente en el chip "Alfabético" (seleccionado, sin foco),
+visible incluso en una captura de pantalla a resolución de TV. La preocupación original de ChatGPT
+("¿se distingue bien a 3 metros?") no se sostiene: el halo es sustancialmente más visible que el
+simple borde de acento. **Cerrado sin cambio de código.**
 
-No se auditó el cuerpo de `_ensureVisibleLeftAnchored` en esta pasada (está fuera del rango leído
-de `app_card.dart` en este documento). Hay un guard de `context.mounted` ya presente en el
-`addPostFrameCallback` (línea 148-152 de `app_card.dart`), consistente con lo que pide ChatGPT, pero
-no se verificó el cálculo de `kCategoryEdgeMargin / viewportDimension` en sí ni los casos límite
-(primera/última tarjeta, grid vs. fila). Pendiente de una pasada dedicada.
+### FPRO-05 — Robustez de scroll/`_ensureVisibleLeftAnchored` — **Revisado, sin hallazgo**
 
-### FPRO-06 — Contraste en `FProActionButton` — **Confirmado como riesgo, severidad baja**
+Se leyó el cuerpo completo de `_ensureVisibleLeftAnchored` (`app_card.dart:333-361`). El guard de
+`context.mounted` en el `addPostFrameCallback` que lo llama ya está presente, consistente con lo
+que pide ChatGPT. Los casos límite (primera/última tarjeta) no requieren lógica propia: delegan en
+`ScrollPosition.ensureVisible`, que ya clampea internamente contra los extremos de scroll — no hay
+nada que este código deba hacer de más ahí. **Sin cambios necesarios.**
 
-`FProActionButton` (visto en el paquete de auditoría) usa `Colors.white` fijo para el texto/ícono
-sobre `widget.color` cuando `filled: true`, sin cálculo de luminancia. Con colores claros de la
-paleta de categorías/tema (p. ej. `FLauncherColors.cyan` o amarillos) el contraste texto
-blanco-sobre-claro puede caer bajo 4.5:1. **Confirmado que no hay lógica de contraste** — no se
-midió el contraste real de cada color de la paleta contra blanco (eso es trabajo de Fase 1, no de
-esta línea base).
+### FPRO-06 — Contraste en `FProActionButton` — **Confirmado e implementado**
 
-### FPRO-08 — `FocusHighlightMode.traditional` — **Confirmado, inconsistente**
+`FProActionButton` usaba `Colors.white` fijo para el texto sobre `widget.color` cuando
+`filled: true`, sin cálculo de luminancia. **Confirmado con los colores reales que usa la app**
+(`confirm_dialog.dart`, `launcher_section_panel_page.dart`): el botón "Guardar"
+(`Colors.greenAccent[700]`, `0xFF00C853`) tiene un contraste texto-blanco-sobre-verde de ~2.2:1,
+muy por debajo del mínimo AA (4.5:1 texto normal, 3:1 texto grande); el botón de confirmación rojo
+(`Colors.red[400]`) da ~3.6:1, también insuficiente para texto normal. **Implementado**: el color
+de texto ahora se decide con `ThemeData.estimateBrightnessForColor(widget.color)` (el mismo
+criterio de luminancia que usa Flutter/Material), eligiendo negro o blanco según el fondo.
+Verificado en el dispositivo: el botón "Guardar" ahora muestra texto oscuro claramente legible
+sobre el verde.
 
-`SettingsCardTile` respeta `FocusHighlightMode.traditional` explícitamente (chequea
-`FocusManager.instance.highlightMode` antes de mostrar el resaltado). `AppCard`, `FProIconButton`,
-`FProColorSwatch` y `FProActionButton` **no** lo chequean: muestran el estado "foco" apenas
-`onFocusChange` dispara `true`, sin importar la modalidad de entrada. En un launcher 100% mando
-esto es básicamente irrelevante en la práctica (no hay mouse/touch reales en una TV Box), pero es
-una inconsistencia real de la API si se pretende unificarla.
+### FPRO-08 — `FocusHighlightMode.traditional` — **Confirmado parcialmente; corrección a lo dicho antes**
+
+Corrección a esta misma línea base: `AppCard._shouldHighlight` (`app_card.dart:363-366`) **sí**
+chequea `FocusManager.instance.highlightMode == FocusHighlightMode.traditional` — la afirmación
+anterior de que "AppCard no lo chequea" era incorrecta. Confirmado que `FProIconButton`,
+`FProColorSwatch` y `FProActionButton` **no** lo chequean (solo usan `_hasFocus` crudo), a
+diferencia de `SettingsCardTile` y `AppCard`, que sí lo hacen.
+
+**Decisión: no se implementa.** FLauncherPro es un launcher 100% mando — no hay mouse ni touch
+reales en una TV Box, así que `FocusHighlightMode.traditional` está activo de forma permanente en
+la práctica. Añadir el chequeo a los tres widgets restantes no cambia nada visible hoy y sí añade
+una dependencia nueva a `FocusManager` en widgets que no la necesitan — exactamente el tipo de
+"corrección para un escenario que no puede pasar" que el plan pide evitar. Si en el futuro se
+soporta un modo con mouse/touch real, se revisita entonces.
 
 ### FPRO-11 — Coherencia del color de categoría — **Confirmado, el más claro de todos**
 
@@ -292,11 +300,11 @@ de Fase 1+ como corresponda, con su propio paso de verificación antes de tocar 
 | FPRO-01 | **Implementado y validado en dispositivo** (commit `0ff4cef`) — borde fuera del Material, con gutter de 2px |
 | FPRO-02 | **Implementado y validado en dispositivo** (commit `0ff4cef`) — copy del subtítulo actualizado |
 | FPRO-03 | **Implementado** (commit `0ff4cef`) — token de generación en `_loadApps`; no reproducible visualmente, solo verificado por lectura de código |
-| FPRO-04 | Requiere más información (verificar en dispositivo real) |
-| FPRO-05 | Requiere más información |
-| FPRO-06 | Confirmado (riesgo), severidad baja |
+| FPRO-04 | **Verificado en dispositivo: no es un problema real** — cerrado sin cambio |
+| FPRO-05 | **Revisado, sin hallazgo** — delega correctamente en `ensureVisible` |
+| FPRO-06 | **Implementado y validado en dispositivo** (commit pendiente) — color de texto por luminancia |
 | FPRO-07 | Pendiente (Fase 2) |
-| FPRO-08 | Confirmado (inconsistencia real, impacto bajo en TV) |
+| FPRO-08 | **Decisión: no implementar** — irrelevante en un launcher 100% mando; corrige afirmación errónea sobre AppCard |
 | FPRO-09 | Requiere más información |
 | FPRO-10 | Requiere más información |
 | FPRO-11 | **Implementado y validado en dispositivo** (commit `0ff4cef`) — el punto de color de la barra superior ya usa el acento real de la categoría |
