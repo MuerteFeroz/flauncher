@@ -289,9 +289,9 @@ de Fase 1+ como corresponda, con su propio paso de verificación antes de tocar 
 
 | ID | Estado |
 |---|---|
-| FPRO-01 | Confirmado (causa raíz distinta a la descrita) |
-| FPRO-02 | Mayormente ya corregido; pendiente solo el copy |
-| FPRO-03 | Confirmado (riesgo potencial, no reproducido con test) |
+| FPRO-01 | **Implementado y validado en dispositivo** (commit `0ff4cef`) — borde fuera del Material, con gutter de 2px |
+| FPRO-02 | **Implementado y validado en dispositivo** (commit `0ff4cef`) — copy del subtítulo actualizado |
+| FPRO-03 | **Implementado** (commit `0ff4cef`) — token de generación en `_loadApps`; no reproducible visualmente, solo verificado por lectura de código |
 | FPRO-04 | Requiere más información (verificar en dispositivo real) |
 | FPRO-05 | Requiere más información |
 | FPRO-06 | Confirmado (riesgo), severidad baja |
@@ -299,9 +299,9 @@ de Fase 1+ como corresponda, con su propio paso de verificación antes de tocar 
 | FPRO-08 | Confirmado (inconsistencia real, impacto bajo en TV) |
 | FPRO-09 | Requiere más información |
 | FPRO-10 | Requiere más información |
-| FPRO-11 | Confirmado, el hallazgo más sólido de la auditoría |
-| FPRO-12 | Confirmado, parcialmente ya corregido hoy |
-| FPRO-13 | No confirmado el bug citado; riesgo adyacente real (falta de Keys) |
+| FPRO-11 | **Implementado y validado en dispositivo** (commit `0ff4cef`) — el punto de color de la barra superior ya usa el acento real de la categoría |
+| FPRO-12 | **Implementado y validado en dispositivo** (commit `0ff4cef`) — el botón de Ajustes ahora compone `FProFocusGlow` |
+| FPRO-13 | **Hallazgo adicional corregido de paso** (commit `0ff4cef`) — se encontró el comentario TODO citado por ChatGPT (estaba en inglés, no en español, por eso no apareció en la primera búsqueda); se añadieron `Key`s fijas a los `Flexible` de fecha/hora para evitar la reconciliación por posición que causaba el remonte del reloj |
 | FPRO-14 | Requiere más información |
 | FPRO-15 | Requiere más información |
 
