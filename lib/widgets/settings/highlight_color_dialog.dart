@@ -19,9 +19,9 @@
 import 'package:flauncher/app_colors.dart';
 import 'package:flauncher/custom_traversal_policy.dart';
 import 'package:flauncher/providers/settings_service.dart';
+import 'package:flauncher/widgets/fpro/fpro_color_swatch.dart';
 import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -116,16 +116,21 @@ class _HighlightColorDialogState extends State<HighlightColorDialog> {
             spacing: 12,
             runSpacing: 12,
             children: [
-              _ColorSwatch(
+              FProColorSwatch(
                 color: null,
+                displayColor: FLauncherColors.amber,
                 selected: current == null,
                 autofocus: true,
+                glowBlurRadius: 16,
+                autoIconColor: Colors.black,
                 onTap: _applyAutomatic,
               ),
               for (final color in FLauncherColors.accentPalette)
-                _ColorSwatch(
+                FProColorSwatch(
                   color: color,
+                  displayColor: color,
                   selected: color.value == current,
+                  glowBlurRadius: 16,
                   onTap: () => _apply(color),
                 ),
             ],
@@ -181,67 +186,6 @@ class _HighlightColorDialogState extends State<HighlightColorDialog> {
           ),
         ),
       ],
-      ),
-    );
-  }
-}
-
-/// Círculo de color de la paleta, con anillo de selección (blanco + check)
-/// y resplandor propio al enfocarlo con el mando, para que se note bien
-/// dónde está el foco mientras se navega con flechas.
-class _ColorSwatch extends StatefulWidget {
-  final Color? color;
-  final bool selected;
-  final bool autofocus;
-  final VoidCallback onTap;
-
-  const _ColorSwatch({
-    required this.color,
-    required this.selected,
-    required this.onTap,
-    this.autofocus = false,
-  });
-
-  @override
-  State<_ColorSwatch> createState() => _ColorSwatchState();
-}
-
-class _ColorSwatchState extends State<_ColorSwatch> {
-  bool _hasFocus = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color displayColor = widget.color ?? FLauncherColors.amber;
-
-    return InkWell(
-      autofocus: widget.autofocus,
-      borderRadius: BorderRadius.circular(24),
-      focusColor: Colors.transparent,
-      hoverColor: Colors.transparent,
-      highlightColor: Colors.transparent,
-      onTap: widget.onTap,
-      onFocusChange: (focused) => setState(() => _hasFocus = focused),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        width: 40,
-        height: 40,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: displayColor,
-          border: Border.all(
-            color: widget.selected
-                ? Colors.white
-                : (_hasFocus ? Colors.white : Colors.transparent),
-            width: widget.selected ? 3 : 2,
-          ),
-          boxShadow: FProFocusGlow.of(active: _hasFocus, color: displayColor, blurRadius: 16, spreadRadius: 2, opacity: 0.85),
-        ),
-        child: widget.color == null
-            ? const Icon(Symbols.auto_awesome_rounded, size: 16, color: Colors.black)
-            : widget.selected
-                ? const Icon(Symbols.check_rounded, size: 18, color: Colors.white)
-                : null,
       ),
     );
   }

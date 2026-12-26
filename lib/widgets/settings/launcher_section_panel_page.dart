@@ -23,6 +23,7 @@ import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/category_header.dart';
 import 'package:flauncher/widgets/confirm_dialog.dart';
+import 'package:flauncher/widgets/fpro/fpro_color_swatch.dart';
 import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
 import 'package:flauncher/widgets/fpro/fpro_icon_button.dart';
 import 'package:flutter/material.dart';
@@ -594,10 +595,12 @@ class _CategorySettingsState extends State<_CategorySettings>
         CategoryHeader.defaultAccentByName[_name] ??
         const Color(0xFF00E5C7);
 
-    return _ColorSwatchButton(
+    return FProColorSwatch(
       color: color,
       displayColor: displayColor,
       selected: selected,
+      size: 36,
+      autoIconColor: Colors.white.withOpacity(0.85),
       onTap: () {
         setState(() {
           _color = color;
@@ -1382,59 +1385,6 @@ class _FormCardTileState extends State<_FormCardTile> {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Botón de color del formulario de Secciones, con un marco de foco
-/// visible (distinto del aro blanco de "seleccionado"), igual al patrón
-/// ya usado en el diálogo de "Tema de color".
-class _ColorSwatchButton extends StatefulWidget {
-  final Color? color;
-  final Color displayColor;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _ColorSwatchButton({
-    required this.color,
-    required this.displayColor,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  State<_ColorSwatchButton> createState() => _ColorSwatchButtonState();
-}
-
-class _ColorSwatchButtonState extends State<_ColorSwatchButton> {
-  bool _hasFocus = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(20),
-      focusColor: Colors.transparent,
-      hoverColor: Colors.transparent,
-      highlightColor: Colors.transparent,
-      onTap: widget.onTap,
-      onFocusChange: (focused) => setState(() => _hasFocus = focused),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: widget.displayColor,
-          border: Border.all(
-            color: widget.selected ? Colors.white : (_hasFocus ? Colors.white : Colors.transparent),
-            width: widget.selected ? 3 : 2,
-          ),
-          boxShadow: FProFocusGlow.of(active: _hasFocus, color: widget.displayColor, spreadRadius: 2, opacity: 0.85),
-        ),
-        child: widget.color == null
-            ? Icon(Symbols.auto_awesome_rounded, size: 16, color: Colors.white.withOpacity(0.85))
-            : (widget.selected ? const Icon(Symbols.check_rounded, size: 18, color: Colors.white) : null),
       ),
     );
   }
