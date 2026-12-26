@@ -26,6 +26,7 @@ import 'package:flauncher/widgets/confirm_dialog.dart';
 import 'package:flauncher/widgets/fpro/fpro_action_button.dart';
 import 'package:flauncher/widgets/fpro/fpro_card_decoration.dart';
 import 'package:flauncher/widgets/fpro/fpro_color_swatch.dart';
+import 'package:flauncher/widgets/fpro/fpro_focus_frame.dart';
 import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
 import 'package:flauncher/widgets/fpro/fpro_icon_button.dart';
 import 'package:flutter/material.dart';
@@ -924,29 +925,22 @@ class _ChipOptionButton<T> extends StatefulWidget {
 }
 
 class _ChipOptionButtonState<T> extends State<_ChipOptionButton<T>> {
-  bool _hasFocus = false;
-
   @override
   Widget build(BuildContext context) {
     final Color accent = context.select<SettingsService, Color>((s) => s.highlightColor);
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(10),
+    return FProFocusFrame(
       autofocus: widget.autofocus,
-      focusColor: Colors.transparent,
-      hoverColor: Colors.transparent,
-      highlightColor: Colors.transparent,
-      onFocusChange: (focused) => setState(() => _hasFocus = focused),
       onTap: widget.onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
+      inkBorderRadius: BorderRadius.circular(10),
+      decorationBuilder: (active) => FProCardDecoration.selectable(
+        selected: widget.selected,
+        hasFocus: active,
+        accent: accent,
+        selectedFillOpacity: 0.22,
+      ),
+      child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: FProCardDecoration.selectable(
-          selected: widget.selected,
-          hasFocus: _hasFocus,
-          accent: accent,
-          selectedFillOpacity: 0.22,
-        ),
         child: Text(
           widget.option.label,
           style: Theme.of(context).textTheme.bodySmall!.copyWith(
@@ -1011,29 +1005,22 @@ class _LayoutOptionCard extends StatefulWidget {
 }
 
 class _LayoutOptionCardState extends State<_LayoutOptionCard> {
-  bool _hasFocus = false;
-
   @override
   Widget build(BuildContext context) {
     final Color accent = context.select<SettingsService, Color>((s) => s.highlightColor);
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      focusColor: Colors.transparent,
-      hoverColor: Colors.transparent,
-      highlightColor: Colors.transparent,
-      onFocusChange: (focused) => setState(() => _hasFocus = focused),
+    return FProFocusFrame(
       onTap: widget.onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
+      inkBorderRadius: BorderRadius.circular(12),
+      decorationBuilder: (active) => FProCardDecoration.selectable(
+        selected: widget.selected,
+        hasFocus: active,
+        accent: accent,
+        radius: 12,
+        selectedFillOpacity: 0.18,
+      ),
+      child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: FProCardDecoration.selectable(
-          selected: widget.selected,
-          hasFocus: _hasFocus,
-          accent: accent,
-          radius: 12,
-          selectedFillOpacity: 0.18,
-        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

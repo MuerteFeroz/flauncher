@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'package:flauncher/widgets/fpro/fpro_focus_frame.dart';
 import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
 import 'package:flauncher/widgets/fpro/fpro_tokens.dart';
 import 'package:flutter/material.dart';
@@ -26,7 +27,7 @@ import 'package:material_symbols_icons/symbols.dart';
 /// mando encima, e icono de "auto" cuando [color] es null (color automático
 /// derivado del tema). Antes este mismo widget estaba duplicado letra por
 /// letra en el diálogo de "Tema de color" y en el formulario de Secciones.
-class FProColorSwatch extends StatefulWidget {
+class FProColorSwatch extends StatelessWidget {
   final Color? color;
   final Color displayColor;
   final bool selected;
@@ -49,46 +50,31 @@ class FProColorSwatch extends StatefulWidget {
   });
 
   @override
-  State<FProColorSwatch> createState() => _FProColorSwatchState();
-}
-
-class _FProColorSwatchState extends State<FProColorSwatch> {
-  bool _hasFocus = false;
-
-  @override
   Widget build(BuildContext context) {
-    return InkWell(
-      autofocus: widget.autofocus,
-      borderRadius: BorderRadius.circular(widget.size / 2),
-      focusColor: Colors.transparent,
-      hoverColor: Colors.transparent,
-      highlightColor: Colors.transparent,
-      onTap: widget.onTap,
-      onFocusChange: (focused) => setState(() => _hasFocus = focused),
-      child: AnimatedContainer(
-        duration: FProTokens.animationStandard,
-        width: widget.size,
-        height: widget.size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: widget.displayColor,
-          border: Border.all(
-            color: widget.selected ? Colors.white : (_hasFocus ? Colors.white : Colors.transparent),
-            width: widget.selected ? FProTokens.borderWidthSelectedSwatch : FProTokens.borderWidthFocus,
-          ),
-          boxShadow: FProFocusGlow.of(
-            active: _hasFocus,
-            color: widget.displayColor,
-            blurRadius: widget.glowBlurRadius,
-            spreadRadius: FProTokens.glowSpreadSwatch,
-            opacity: FProTokens.glowOpacitySwatch,
-          ),
+    return FProFocusFrame(
+      autofocus: autofocus,
+      onTap: onTap,
+      width: size,
+      height: size,
+      inkBorderRadius: BorderRadius.circular(size / 2),
+      decorationBuilder: (active) => BoxDecoration(
+        shape: BoxShape.circle,
+        color: displayColor,
+        border: Border.all(
+          color: selected ? Colors.white : (active ? Colors.white : Colors.transparent),
+          width: selected ? FProTokens.borderWidthSelectedSwatch : FProTokens.borderWidthFocus,
         ),
-        child: widget.color == null
-            ? Icon(Symbols.auto_awesome_rounded, size: 16, color: widget.autoIconColor)
-            : (widget.selected ? const Icon(Symbols.check_rounded, size: 18, color: Colors.white) : null),
+        boxShadow: FProFocusGlow.of(
+          active: active,
+          color: displayColor,
+          blurRadius: glowBlurRadius,
+          spreadRadius: FProTokens.glowSpreadSwatch,
+          opacity: FProTokens.glowOpacitySwatch,
+        ),
       ),
+      child: color == null
+          ? Icon(Symbols.auto_awesome_rounded, size: 16, color: autoIconColor)
+          : (selected ? const Icon(Symbols.check_rounded, size: 18, color: Colors.white) : null),
     );
   }
 }

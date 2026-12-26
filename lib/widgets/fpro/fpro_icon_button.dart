@@ -17,6 +17,7 @@
  */
 
 import 'package:flauncher/providers/settings_service.dart';
+import 'package:flauncher/widgets/fpro/fpro_focus_frame.dart';
 import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
 import 'package:flauncher/widgets/fpro/fpro_tokens.dart';
 import 'package:flutter/material.dart';
@@ -29,7 +30,7 @@ import 'package:provider/provider.dart';
 /// Aplicaciones) — unificarlo evita que una futura corrección (como el
 /// propio resplandor, antes ausente en los tres) tenga que repetirse en
 /// cada copia por separado.
-class FProIconButton extends StatefulWidget {
+class FProIconButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onPressed;
   final Color? color;
@@ -48,45 +49,27 @@ class FProIconButton extends StatefulWidget {
   });
 
   @override
-  State<FProIconButton> createState() => _FProIconButtonState();
-}
-
-class _FProIconButtonState extends State<FProIconButton> {
-  bool _hasFocus = false;
-
-  @override
   Widget build(BuildContext context) {
-    final bool enabled = widget.onPressed != null;
-    final Color accent = widget.color ?? context.select<SettingsService, Color>((s) => s.highlightColor);
-    final bool active = _hasFocus && enabled;
+    final bool enabled = onPressed != null;
+    final Color accent = color ?? context.select<SettingsService, Color>((s) => s.highlightColor);
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        autofocus: widget.autofocus,
+    return FProFocusFrame(
+      autofocus: autofocus,
+      enabled: enabled,
+      onTap: onPressed,
+      width: size,
+      height: size,
+      inkBorderRadius: BorderRadius.circular(FProTokens.radiusChip),
+      splashColor: accent.withOpacity(0.15),
+      decorationBuilder: (active) => BoxDecoration(
+        color: accent.withOpacity(enabled
+            ? (active ? FProTokens.activeBackgroundOpacityIconButton : restOpacity)
+            : FProTokens.disabledBackgroundOpacityIconButton),
         borderRadius: BorderRadius.circular(FProTokens.radiusChip),
-        focusColor: Colors.transparent,
-        hoverColor: Colors.transparent,
-        highlightColor: Colors.transparent,
-        splashColor: accent.withOpacity(0.15),
-        onTap: widget.onPressed,
-        onFocusChange: (focused) => setState(() => _hasFocus = focused),
-        child: AnimatedContainer(
-          duration: FProTokens.animationStandard,
-          width: widget.size,
-          height: widget.size,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: accent.withOpacity(enabled
-                ? (active ? FProTokens.activeBackgroundOpacityIconButton : widget.restOpacity)
-                : FProTokens.disabledBackgroundOpacityIconButton),
-            borderRadius: BorderRadius.circular(FProTokens.radiusChip),
-            border: Border.all(color: active ? accent : Colors.transparent, width: FProTokens.borderWidthFocus),
-            boxShadow: FProFocusGlow.of(active: active, color: accent),
-          ),
-          child: Icon(widget.icon, color: enabled ? accent : Colors.white24, size: 20),
-        ),
+        border: Border.all(color: active ? accent : Colors.transparent, width: FProTokens.borderWidthFocus),
+        boxShadow: FProFocusGlow.of(active: active, color: accent),
       ),
+      child: Icon(icon, color: enabled ? accent : Colors.white24, size: 20),
     );
   }
 }

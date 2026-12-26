@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'package:flauncher/widgets/fpro/fpro_focus_frame.dart';
 import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
 import 'package:flauncher/widgets/fpro/fpro_tokens.dart';
 import 'package:flutter/material.dart';
@@ -28,7 +29,7 @@ import 'package:flutter/material.dart';
 /// estaba duplicado como clase completa en el formulario de Secciones, y el
 /// diálogo de confirmación ni siquiera lo usaba (sus botones no mostraban
 /// ningún foco visible con el mando).
-class FProActionButton extends StatefulWidget {
+class FProActionButton extends StatelessWidget {
   final String label;
   final Color color;
   final VoidCallback? onPressed;
@@ -47,61 +48,44 @@ class FProActionButton extends StatefulWidget {
   });
 
   @override
-  State<FProActionButton> createState() => _FProActionButtonState();
-}
-
-class _FProActionButtonState extends State<FProActionButton> {
-  bool _hasFocus = false;
-
-  @override
   Widget build(BuildContext context) {
-    final bool enabled = widget.onPressed != null;
-    final Color background = widget.filled
-        ? (enabled ? widget.color : Colors.white.withOpacity(0.08))
-        : Colors.transparent;
+    final bool enabled = onPressed != null;
+    final Color background = filled ? (enabled ? color : Colors.white.withOpacity(0.08)) : Colors.transparent;
     // Con fondo sólido el color de texto se decide por la luminancia de
-    // widget.color: un verde o amarillo claro con texto blanco fijo cae por
+    // color: un verde o amarillo claro con texto blanco fijo cae por
     // debajo de 4.5:1 de contraste (p. ej. greenAccent[700] da ~2.2:1).
-    final Color textColor = widget.filled
+    final Color textColor = filled
         ? (enabled
-            ? (ThemeData.estimateBrightnessForColor(widget.color) == Brightness.light
-                ? Colors.black87
-                : Colors.white)
+            ? (ThemeData.estimateBrightnessForColor(color) == Brightness.light ? Colors.black87 : Colors.white)
             : Colors.white.withOpacity(0.35))
         : (enabled ? Colors.white.withOpacity(0.85) : Colors.white.withOpacity(0.3));
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        autofocus: widget.autofocus,
-        canRequestFocus: enabled,
-        onFocusChange: (hasFocus) => setState(() => _hasFocus = hasFocus),
-        onTap: widget.onPressed,
-        child: AnimatedContainer(
-          duration: FProTokens.animationFast,
-          padding: const EdgeInsets.symmetric(vertical: 9),
-          decoration: BoxDecoration(
-            color: background,
-            borderRadius: BorderRadius.circular(FProTokens.radiusCard),
-            border: Border.all(
-              color: _hasFocus
-                  ? Colors.white
-                  : (widget.filled ? Colors.transparent : Colors.white.withOpacity(0.18)),
-              width: FProTokens.borderWidthFocus,
-            ),
-            boxShadow: FProFocusGlow.of(
-              active: _hasFocus,
-              color: widget.color,
-              blurRadius: FProTokens.glowBlurStrong,
-              opacity: FProTokens.glowOpacityActionButton,
-            ),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            widget.label,
-            style: TextStyle(color: textColor, fontWeight: FontWeight.bold, fontSize: 14),
-          ),
+    return FProFocusFrame(
+      autofocus: autofocus,
+      enabled: enabled,
+      canRequestFocus: enabled,
+      onTap: onPressed,
+      duration: FProTokens.animationFast,
+      inkBorderRadius: BorderRadius.circular(16),
+      decorationBuilder: (active) => BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(FProTokens.radiusCard),
+        border: Border.all(
+          color: active ? Colors.white : (filled ? Colors.transparent : Colors.white.withOpacity(0.18)),
+          width: FProTokens.borderWidthFocus,
+        ),
+        boxShadow: FProFocusGlow.of(
+          active: active,
+          color: color,
+          blurRadius: FProTokens.glowBlurStrong,
+          opacity: FProTokens.glowOpacityActionButton,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        child: Text(
+          label,
+          style: TextStyle(color: textColor, fontWeight: FontWeight.bold, fontSize: 14),
         ),
       ),
     );
