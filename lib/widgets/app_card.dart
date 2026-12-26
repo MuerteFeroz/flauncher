@@ -165,25 +165,23 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
                       child: Container(color: Colors.black),
                     ),
                   ),
-                  Selector<SettingsService, Tuple2<bool, Color>>(
-                    selector: (_, settingsService) => Tuple2(
-                      settingsService.appHighlightAnimationEnabled && shouldHighlight,
-                      settingsService.highlightColor,
-                    ),
-                    builder: (context, data, _) {
-                      final highlight = data.item1;
-                      final color = data.item2;
-                      return IgnorePointer(
-                        child: AnimatedOpacity(
-                          duration: const Duration(milliseconds: 220),
-                          curve: Curves.easeOut,
-                          opacity: highlight ? 1 : 0,
-                          child: Container(
-                            decoration: FProFocusBorder.of(active: true, color: color, radius: 8, blurRadius: 26, spreadRadius: 0),
-                          ),
+                  Selector<SettingsService, bool>(
+                    // El halo de este borde usa el acento de categoría
+                    // (calculado más arriba, no el de aquí abajo): así solo
+                    // hay un color de foco en juego, en vez de competir con
+                    // el resplandor exterior de la propia tarjeta (que ya es
+                    // el de la categoría) o con el color propio de la app.
+                    selector: (_, settingsService) => settingsService.appHighlightAnimationEnabled && shouldHighlight,
+                    builder: (context, highlight, _) => IgnorePointer(
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOut,
+                        opacity: highlight ? 1 : 0,
+                        child: Container(
+                          decoration: FProFocusBorder.of(active: true, color: accent, radius: 8, blurRadius: 26, spreadRadius: 0),
                         ),
-                      );
-                    },
+                      ),
+                    ),
                   ),
                 ],
               ),
