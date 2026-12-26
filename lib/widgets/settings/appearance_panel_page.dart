@@ -38,7 +38,7 @@ class AppearancePanelPage extends StatelessWidget {
     return Consumer<SettingsService>(
       builder: (context, settingsService, __) => Column(
         children: [
-          Text("Apariencia", style: Theme.of(context).textTheme.titleLarge),
+          Text(localizations.appearancePanelTitle, style: Theme.of(context).textTheme.titleLarge),
           const Divider(),
           Expanded(
             child: SingleChildScrollView(
@@ -48,13 +48,13 @@ class AppearancePanelPage extends StatelessWidget {
                     autofocus: true,
                     icon: Symbols.wallpaper_rounded,
                     title: localizations.wallpaper,
-                    subtitle: "Elegir el fondo de pantalla del launcher",
+                    subtitle: localizations.wallpaperSettingsSubtitle,
                     onPressed: () => Navigator.of(context).pushNamed(WallpaperPanelPage.routeName),
                   ),
                   SettingsNavTile(
                     icon: Symbols.palette_rounded,
-                    title: "Tema de color",
-                    subtitle: "Color de resaltado y de las secciones por defecto",
+                    title: localizations.themeColorTitle,
+                    subtitle: localizations.themeColorSubtitle,
                     onPressed: () async => await showDialog<void>(
                       context: context,
                       builder: (context) => const HighlightColorDialog(),
@@ -63,7 +63,7 @@ class AppearancePanelPage extends StatelessWidget {
                   SettingsSwitchTile(
                     icon: Symbols.abc_rounded,
                     title: localizations.showCategoryTitles,
-                    subtitle: "Mostrar el nombre de cada sección en la pantalla principal",
+                    subtitle: localizations.showCategoryTitlesSubtitle,
                     value: settingsService.showCategoryTitles,
                     onChanged: (value) => settingsService.setShowCategoryTitles(value),
                   ),

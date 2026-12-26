@@ -24,6 +24,7 @@ import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/fpro/fpro_focus_border.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flauncher/l10n/generated/app_localizations.dart';
 
 /// Filas de contenido real ("Continuar viendo" + canales de apps como
 /// Netflix/YouTube) tomadas del sistema de Canales de Android TV. Si ninguna
@@ -75,7 +76,7 @@ class _TvChannelsSectionState extends State<TvChannelsSection> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: _TvProgramRow(
-              title: "Continuar viendo",
+              title: AppLocalizations.of(context)!.continueWatching,
               programs: _watchNext,
               appsService: widget.appsService,
             ),

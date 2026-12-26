@@ -24,6 +24,7 @@ import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:flauncher/l10n/generated/app_localizations.dart';
 
 /// Diálogo de "Tema de color": aplica cada cambio en vivo (paleta o
 /// personalizado) para que se vea el resultado de inmediato en vez de
@@ -63,11 +64,12 @@ class _HighlightColorDialogState extends State<HighlightColorDialog> {
   Widget build(BuildContext context) {
     final int? current = context.select<SettingsService, int?>((s) => s.highlightColorValue);
     final Color previewColor = _hsv.toColor();
+    final AppLocalizations localizations = AppLocalizations.of(context)!;
 
     return FocusTraversalGroup(
       policy: RowByRowTraversalPolicy(),
       child: SimpleDialog(
-      title: const Text("Tema de color"),
+      title: Text(localizations.themeColorTitle),
       children: [
         SizedBox(
           width: 360,
@@ -78,9 +80,7 @@ class _HighlightColorDialogState extends State<HighlightColorDialog> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
-            "Define el color de resaltado y los colores por defecto de "
-            "las secciones, para que se vean coordinados. Los cambios se "
-            "aplican al instante.",
+            localizations.highlightColorDialogDescription,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white70),
           ),
         ),
@@ -102,7 +102,7 @@ class _HighlightColorDialogState extends State<HighlightColorDialog> {
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
-                  "Vista previa en vivo",
+                  localizations.livePreview,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                 ),
               ),
@@ -140,12 +140,12 @@ class _HighlightColorDialogState extends State<HighlightColorDialog> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
-            "Personalizado",
+            localizations.customColorLabel,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
         ),
         _TvSliderRow(
-          label: "Tono",
+          label: localizations.hue,
           value: _hsv.hue,
           min: 0,
           max: 360,
@@ -154,7 +154,7 @@ class _HighlightColorDialogState extends State<HighlightColorDialog> {
           onChanged: (value) => _applyHsv(_hsv.withHue(value)),
         ),
         _TvSliderRow(
-          label: "Saturación",
+          label: localizations.saturation,
           value: _hsv.saturation,
           min: 0,
           max: 1,
@@ -163,7 +163,7 @@ class _HighlightColorDialogState extends State<HighlightColorDialog> {
           onChanged: (value) => _applyHsv(_hsv.withSaturation(value)),
         ),
         _TvSliderRow(
-          label: "Brillo",
+          label: localizations.brightness,
           value: _hsv.value,
           min: 0,
           max: 1,
@@ -178,7 +178,7 @@ class _HighlightColorDialogState extends State<HighlightColorDialog> {
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text("Cerrar"),
+              child: Text(localizations.close),
             ),
           ),
         ),

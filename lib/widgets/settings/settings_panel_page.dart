@@ -54,58 +54,58 @@ class SettingsPanelPage extends StatelessWidget {
           child: SingleChildScrollView(
             child: Column(
               children: [
-                const SettingsSectionHeader("Personalización"),
+                SettingsSectionHeader(localizations.personalizationSectionHeader),
                 EnsureVisible(
                   alignment: 0.5,
                   child: SettingsNavTile(
                     autofocus: true,
                     icon: Symbols.apps_rounded,
                     title: localizations.applications,
-                    subtitle: "Mostrar, ocultar y organizar las apps instaladas",
+                    subtitle: localizations.applicationsSubtitle,
                     onPressed: () => Navigator.of(context).pushNamed(ApplicationsPanelPage.routeName),
                   ),
                 ),
                 SettingsNavTile(
                   icon: Symbols.category_rounded,
                   title: localizations.launcherSections,
-                  subtitle: "Crear y editar las secciones de la pantalla principal",
+                  subtitle: localizations.launcherSectionsSubtitle,
                   onPressed: () => Navigator.of(context).pushNamed(LauncherSectionsPanelPage.routeName),
                 ),
                 SettingsNavTile(
                   icon: Symbols.palette_rounded,
-                  title: "Apariencia",
-                  subtitle: "Temas, colores y estilo visual",
+                  title: localizations.appearancePanelTitle,
+                  subtitle: localizations.appearancePanelSubtitle,
                   onPressed: () => Navigator.of(context).pushNamed(AppearancePanelPage.routeName),
                 ),
                 SettingsNavTile(
                   icon: Symbols.tips_and_updates_rounded,
                   title: localizations.statusBar,
-                  subtitle: "Reloj, fecha y comportamiento de la barra superior",
+                  subtitle: localizations.statusBarSubtitle,
                   onPressed: () => Navigator.of(context).pushNamed(StatusBarPanelPage.routeName),
                 ),
                 SettingsNavTile(
                   icon: Symbols.dashboard_customize_rounded,
-                  title: "Pantalla de inicio",
-                  subtitle: "Tamaño de tarjetas, apps por fila y oscurecimiento",
+                  title: localizations.homeScreenPanelTitle,
+                  subtitle: localizations.homeScreenPanelSubtitle,
                   onPressed: () => Navigator.of(context).pushNamed(HomeScreenPanelPage.routeName),
                 ),
-                const SettingsSectionHeader("Sistema y preferencias"),
+                SettingsSectionHeader(localizations.systemSectionHeader),
                 SettingsNavTile(
                   icon: Symbols.videogame_asset_rounded,
-                  title: "Mando y navegación",
-                  subtitle: "Resaltado de foco, sonidos y botón 'Atrás'",
+                  title: localizations.remoteControlPanelTitle,
+                  subtitle: localizations.remoteControlPanelSubtitle,
                   onPressed: () => Navigator.of(context).pushNamed(RemoteControlPanelPage.routeName),
                 ),
                 SettingsNavTile(
                   icon: Symbols.settings_rounded,
                   title: localizations.systemSettings,
-                  subtitle: "Abrir los ajustes de Android TV",
+                  subtitle: localizations.systemSettingsSubtitle,
                   onPressed: () => context.read<AppsService>().openSettings(),
                 ),
                 SettingsNavTile(
                   icon: Symbols.info_rounded,
                   title: localizations.aboutFlauncher,
-                  subtitle: "Versión y licencia de la aplicación",
+                  subtitle: localizations.aboutFlauncherSubtitle,
                   onPressed: () => showDialog(
                     context: context,
                     builder: (_) => FutureBuilder<PackageInfo>(

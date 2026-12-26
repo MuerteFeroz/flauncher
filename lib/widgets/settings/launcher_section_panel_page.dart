@@ -445,7 +445,7 @@ class _CategorySettingsState extends State<_CategorySettings>
 
     return Column(
       children: [
-        _groupLabel(context, "INFORMACIÓN GENERAL"),
+        _groupLabel(context, localizations.generalInfoGroupLabel),
         _listTile(
           context,
           Text(localizations.name),
@@ -469,7 +469,7 @@ class _CategorySettingsState extends State<_CategorySettings>
         ),
         _listTile(
           context,
-          Text("Color"),
+          Text(localizations.color),
           Padding(
             padding: EdgeInsets.only(top: 4),
             child: Wrap(
@@ -483,7 +483,7 @@ class _CategorySettingsState extends State<_CategorySettings>
           )
         ),
 
-        _groupLabel(context, "ORGANIZACIÓN Y DISTRIBUCIÓN"),
+        _groupLabel(context, localizations.organizationGroupLabel),
         _listTile(
           context,
           Text(localizations.sort),
@@ -505,6 +505,7 @@ class _CategorySettingsState extends State<_CategorySettings>
           context,
           Text(localizations.layout),
           _layoutSelector(
+            localizations: localizations,
             value: _categoryType,
             onChanged: (value) {
               setState(() {
@@ -549,7 +550,7 @@ class _CategorySettingsState extends State<_CategorySettings>
             )
           ),
 
-        _groupLabel(context, "VISTA PREVIA"),
+        _groupLabel(context, localizations.previewGroupLabel),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: _CategoryPreview(
@@ -959,6 +960,7 @@ class _ChipOptionButtonState<T> extends State<_ChipOptionButton<T>> {
 /// ChatGPT de reorganizar este campo para que se distinga de un vistazo,
 /// sin tener que leer la etiqueta.
 Widget _layoutSelector({
+  required AppLocalizations localizations,
   required CategoryType value,
   required ValueChanged<CategoryType> onChanged,
 }) =>
@@ -969,7 +971,7 @@ Widget _layoutSelector({
           Expanded(
             child: _LayoutOptionCard(
               type: CategoryType.row,
-              label: "Fila",
+              label: localizations.row,
               selected: value == CategoryType.row,
               onTap: () => onChanged(CategoryType.row),
             ),
@@ -978,7 +980,7 @@ Widget _layoutSelector({
           Expanded(
             child: _LayoutOptionCard(
               type: CategoryType.grid,
-              label: "Cuadrícula",
+              label: localizations.grid,
               selected: value == CategoryType.grid,
               onTap: () => onChanged(CategoryType.grid),
             ),

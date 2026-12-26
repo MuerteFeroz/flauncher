@@ -23,6 +23,7 @@ import 'package:flauncher/widgets/ensure_visible.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
+import 'package:flauncher/l10n/generated/app_localizations.dart';
 
 class GradientPanelPage extends StatelessWidget {
   static const String routeName = "gradient_panel";
@@ -35,7 +36,7 @@ class GradientPanelPage extends StatelessWidget {
 
     return Column(
       children: [
-        Text("Degradado", style: Theme.of(context).textTheme.titleLarge),
+        Text(AppLocalizations.of(context)!.gradientPanelTitle, style: Theme.of(context).textTheme.titleLarge),
         const Divider(),
         Expanded(
           child: GridView.count(

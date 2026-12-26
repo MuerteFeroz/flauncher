@@ -170,6 +170,12 @@ abstract class AppLocalizations {
   /// **'Categories'**
   String get categories;
 
+  /// No description provided for @color.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get color;
+
   /// No description provided for @columnCount.
   ///
   /// In en, this message translates to:
@@ -529,6 +535,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add to...'**
   String get withEllipsisAddTo;
+
+  /// No description provided for @appearancePanelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearancePanelTitle;
+
+  /// No description provided for @appearancePanelSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Themes, colors and visual style'**
+  String get appearancePanelSubtitle;
+
+  /// No description provided for @wallpaperSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the launcher\'s wallpaper'**
+  String get wallpaperSettingsSubtitle;
+
+  /// No description provided for @themeColorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Color theme'**
+  String get themeColorTitle;
+
+  /// No description provided for @themeColorSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight color and default section colors'**
+  String get themeColorSubtitle;
+
+  /// No description provided for @showCategoryTitlesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show each section\'s name on the home screen'**
+  String get showCategoryTitlesSubtitle;
+
+  /// No description provided for @highlightColorDialogDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets the highlight color and the default section colors so they look coordinated. Changes apply instantly.'**
+  String get highlightColorDialogDescription;
+
+  /// No description provided for @livePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Live preview'**
+  String get livePreview;
+
+  /// No description provided for @customColorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get customColorLabel;
+
+  /// No description provided for @hue.
+  ///
+  /// In en, this message translates to:
+  /// **'Hue'**
+  String get hue;
+
+  /// No description provided for @saturation.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturation'**
+  String get saturation;
+
+  /// No description provided for @brightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get brightness;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @homeScreenPanelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Home screen'**
+  String get homeScreenPanelTitle;
+
+  /// No description provided for @homeScreenPanelSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Card size, apps per row and darkening'**
+  String get homeScreenPanelSubtitle;
+
+  /// No description provided for @cardSizeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Card size'**
+  String get cardSizeTitle;
+
+  /// No description provided for @cardSizeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Height of cards in row-type sections'**
+  String get cardSizeSubtitle;
+
+  /// No description provided for @appsPerRowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps per row'**
+  String get appsPerRowTitle;
+
+  /// No description provided for @appsPerRowSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Columns in grid-type sections'**
+  String get appsPerRowSubtitle;
+
+  /// No description provided for @cardSizeSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get cardSizeSmall;
+
+  /// No description provided for @cardSizeMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get cardSizeMedium;
+
+  /// No description provided for @cardSizeLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get cardSizeLarge;
+
+  /// No description provided for @backgroundDarkeningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Background darkening'**
+  String get backgroundDarkeningTitle;
+
+  /// No description provided for @backgroundDarkeningSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Darkens the background so cards stand out more'**
+  String get backgroundDarkeningSubtitle;
+
+  /// No description provided for @remoteControlPanelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote and navigation'**
+  String get remoteControlPanelTitle;
+
+  /// No description provided for @remoteControlPanelSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus highlight, sounds and \'Back\' button'**
+  String get remoteControlPanelSubtitle;
+
+  /// No description provided for @appHighlightAnimationSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a white border on the focused app (the color glow always shows)'**
+  String get appHighlightAnimationSubtitle;
+
+  /// No description provided for @appKeyClickSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound when navigating between apps'**
+  String get appKeyClickSubtitle;
+
+  /// No description provided for @backButtonActionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What the remote\'s \'Back\' button does on the home screen'**
+  String get backButtonActionSubtitle;
+
+  /// No description provided for @launcherSectionsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create and edit the home screen\'s sections'**
+  String get launcherSectionsSubtitle;
+
+  /// No description provided for @applicationsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show, hide and organize installed apps'**
+  String get applicationsSubtitle;
+
+  /// No description provided for @statusBarSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock, date and top bar behavior'**
+  String get statusBarSubtitle;
+
+  /// No description provided for @systemSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Android TV settings'**
+  String get systemSettingsSubtitle;
+
+  /// No description provided for @aboutFlauncherSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App version and license'**
+  String get aboutFlauncherSubtitle;
+
+  /// No description provided for @personalizationSectionHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Personalization'**
+  String get personalizationSectionHeader;
+
+  /// No description provided for @systemSectionHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'System and preferences'**
+  String get systemSectionHeader;
+
+  /// No description provided for @autoHideAppBarSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the status bar when not in use'**
+  String get autoHideAppBarSubtitle;
+
+  /// No description provided for @showDateSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the date in the status bar'**
+  String get showDateSubtitle;
+
+  /// No description provided for @showTimeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the time in the status bar'**
+  String get showTimeSubtitle;
+
+  /// No description provided for @dateAndTimeFormatSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Format of the displayed date and time'**
+  String get dateAndTimeFormatSubtitle;
+
+  /// No description provided for @generalInfoGroupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'GENERAL INFORMATION'**
+  String get generalInfoGroupLabel;
+
+  /// No description provided for @organizationGroupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ORGANIZATION AND LAYOUT'**
+  String get organizationGroupLabel;
+
+  /// No description provided for @previewGroupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PREVIEW'**
+  String get previewGroupLabel;
+
+  /// No description provided for @continueWatching.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue watching'**
+  String get continueWatching;
+
+  /// No description provided for @gradientPanelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gradient'**
+  String get gradientPanelTitle;
 }
 
 class _AppLocalizationsDelegate

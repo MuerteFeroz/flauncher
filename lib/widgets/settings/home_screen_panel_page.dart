@@ -26,6 +26,7 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:flauncher/l10n/generated/app_localizations.dart';
 
 /// Controles de diseño de la pantalla principal: tamaño de las tarjetas,
 /// cantidad de aplicaciones por fila y oscurecimiento del fondo. El tamaño
@@ -35,12 +36,18 @@ import 'package:provider/provider.dart';
 class HomeScreenPanelPage extends StatelessWidget {
   static const String routeName = "home_screen_panel";
 
-  static const _cardSizeLabels = ["Pequeño", "Mediano", "Grande"];
   static const _cardSizeRowHeights = [80, 110, 150];
   static const _appsPerRowOptions = [4, 5, 6, 7];
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations localizations = AppLocalizations.of(context)!;
+    final List<String> cardSizeLabels = [
+      localizations.cardSizeSmall,
+      localizations.cardSizeMedium,
+      localizations.cardSizeLarge,
+    ];
+
     return Consumer2<SettingsService, AppsService>(
       builder: (context, settingsService, appsService, __) {
         final cardSizeIndex = _closestIndex(_cardSizeRowHeights, settingsService.cardSizeRowHeight);
@@ -50,7 +57,7 @@ class HomeScreenPanelPage extends StatelessWidget {
 
         return Column(
           children: [
-            Text("Pantalla de inicio", style: Theme.of(context).textTheme.titleLarge),
+            Text(localizations.homeScreenPanelTitle, style: Theme.of(context).textTheme.titleLarge),
             const Divider(),
             Expanded(
               child: SingleChildScrollView(
@@ -59,9 +66,9 @@ class HomeScreenPanelPage extends StatelessWidget {
                     SettingsSegmentedTile(
                       autofocus: true,
                       icon: Symbols.photo_size_select_large_rounded,
-                      title: "Tamaño de tarjeta",
-                      subtitle: "Alto de las tarjetas en las secciones de tipo fila",
-                      options: _cardSizeLabels,
+                      title: localizations.cardSizeTitle,
+                      subtitle: localizations.cardSizeSubtitle,
+                      options: cardSizeLabels,
                       selectedIndex: cardSizeIndex,
                       onChanged: (index) {
                         final rowHeight = _cardSizeRowHeights[index];
@@ -71,8 +78,8 @@ class HomeScreenPanelPage extends StatelessWidget {
                     ),
                     SettingsSegmentedTile(
                       icon: Symbols.grid_view_rounded,
-                      title: "Aplicaciones por fila",
-                      subtitle: "Columnas en las secciones de tipo grilla",
+                      title: localizations.appsPerRowTitle,
+                      subtitle: localizations.appsPerRowSubtitle,
                       options: _appsPerRowOptions.map((n) => "$n").toList(),
                       selectedIndex: appsPerRowIndex,
                       onChanged: (index) {
@@ -163,6 +170,7 @@ class _DarkeningSliderTileState extends State<_DarkeningSliderTile> {
     final Color accent = context.select<SettingsService, Color>((s) => s.highlightColor);
     final bool hasFocus = _focusNode.hasFocus;
     final double fraction = widget.value / 100;
+    final AppLocalizations localizations = AppLocalizations.of(context)!;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
@@ -187,12 +195,12 @@ class _DarkeningSliderTileState extends State<_DarkeningSliderTile> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          "Oscurecimiento del fondo",
+                          localizations.backgroundDarkeningTitle,
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          "Oscurece el fondo para que resalten más las tarjetas",
+                          localizations.backgroundDarkeningSubtitle,
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white60),
                         ),
                       ],

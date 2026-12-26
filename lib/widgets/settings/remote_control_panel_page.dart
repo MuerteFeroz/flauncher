@@ -37,7 +37,7 @@ class RemoteControlPanelPage extends StatelessWidget {
     return Consumer<SettingsService>(
       builder: (context, settingsService, __) => Column(
         children: [
-          Text("Mando y navegación", style: Theme.of(context).textTheme.titleLarge),
+          Text(localizations.remoteControlPanelTitle, style: Theme.of(context).textTheme.titleLarge),
           const Divider(),
           Expanded(
             child: SingleChildScrollView(
@@ -47,21 +47,21 @@ class RemoteControlPanelPage extends StatelessWidget {
                     autofocus: true,
                     icon: Symbols.filter_center_focus_rounded,
                     title: localizations.appCardHighlightAnimation,
-                    subtitle: "Mostrar un borde blanco en la app enfocada (el resplandor de color se ve siempre)",
+                    subtitle: localizations.appHighlightAnimationSubtitle,
                     value: settingsService.appHighlightAnimationEnabled,
                     onChanged: (value) => settingsService.setAppHighlightAnimationEnabled(value),
                   ),
                   SettingsSwitchTile(
                     icon: Symbols.notifications_active_rounded,
                     title: localizations.appKeyClick,
-                    subtitle: "Sonido al navegar entre apps",
+                    subtitle: localizations.appKeyClickSubtitle,
                     value: settingsService.appKeyClickEnabled,
                     onChanged: (value) => settingsService.setAppKeyClickEnabled(value),
                   ),
                   SettingsNavTile(
                     icon: Symbols.arrow_back_rounded,
                     title: localizations.backButtonAction,
-                    subtitle: "Qué hace el botón 'Atrás' del mando en el inicio",
+                    subtitle: localizations.backButtonActionSubtitle,
                     onPressed: () async => await _backButtonActionDialog(context),
                   ),
                 ],

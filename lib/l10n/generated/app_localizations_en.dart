@@ -45,6 +45,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categories => 'Categories';
 
   @override
+  String get color => 'Color';
+
+  @override
   String get columnCount => 'Column count';
 
   @override
@@ -238,4 +241,147 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get withEllipsisAddTo => 'Add to...';
+
+  @override
+  String get appearancePanelTitle => 'Appearance';
+
+  @override
+  String get appearancePanelSubtitle => 'Themes, colors and visual style';
+
+  @override
+  String get wallpaperSettingsSubtitle => 'Choose the launcher\'s wallpaper';
+
+  @override
+  String get themeColorTitle => 'Color theme';
+
+  @override
+  String get themeColorSubtitle => 'Highlight color and default section colors';
+
+  @override
+  String get showCategoryTitlesSubtitle =>
+      'Show each section\'s name on the home screen';
+
+  @override
+  String get highlightColorDialogDescription =>
+      'Sets the highlight color and the default section colors so they look coordinated. Changes apply instantly.';
+
+  @override
+  String get livePreview => 'Live preview';
+
+  @override
+  String get customColorLabel => 'Custom';
+
+  @override
+  String get hue => 'Hue';
+
+  @override
+  String get saturation => 'Saturation';
+
+  @override
+  String get brightness => 'Brightness';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get homeScreenPanelTitle => 'Home screen';
+
+  @override
+  String get homeScreenPanelSubtitle => 'Card size, apps per row and darkening';
+
+  @override
+  String get cardSizeTitle => 'Card size';
+
+  @override
+  String get cardSizeSubtitle => 'Height of cards in row-type sections';
+
+  @override
+  String get appsPerRowTitle => 'Apps per row';
+
+  @override
+  String get appsPerRowSubtitle => 'Columns in grid-type sections';
+
+  @override
+  String get cardSizeSmall => 'Small';
+
+  @override
+  String get cardSizeMedium => 'Medium';
+
+  @override
+  String get cardSizeLarge => 'Large';
+
+  @override
+  String get backgroundDarkeningTitle => 'Background darkening';
+
+  @override
+  String get backgroundDarkeningSubtitle =>
+      'Darkens the background so cards stand out more';
+
+  @override
+  String get remoteControlPanelTitle => 'Remote and navigation';
+
+  @override
+  String get remoteControlPanelSubtitle =>
+      'Focus highlight, sounds and \'Back\' button';
+
+  @override
+  String get appHighlightAnimationSubtitle =>
+      'Show a white border on the focused app (the color glow always shows)';
+
+  @override
+  String get appKeyClickSubtitle => 'Sound when navigating between apps';
+
+  @override
+  String get backButtonActionSubtitle =>
+      'What the remote\'s \'Back\' button does on the home screen';
+
+  @override
+  String get launcherSectionsSubtitle =>
+      'Create and edit the home screen\'s sections';
+
+  @override
+  String get applicationsSubtitle => 'Show, hide and organize installed apps';
+
+  @override
+  String get statusBarSubtitle => 'Clock, date and top bar behavior';
+
+  @override
+  String get systemSettingsSubtitle => 'Open Android TV settings';
+
+  @override
+  String get aboutFlauncherSubtitle => 'App version and license';
+
+  @override
+  String get personalizationSectionHeader => 'Personalization';
+
+  @override
+  String get systemSectionHeader => 'System and preferences';
+
+  @override
+  String get autoHideAppBarSubtitle => 'Hide the status bar when not in use';
+
+  @override
+  String get showDateSubtitle => 'Show the date in the status bar';
+
+  @override
+  String get showTimeSubtitle => 'Show the time in the status bar';
+
+  @override
+  String get dateAndTimeFormatSubtitle =>
+      'Format of the displayed date and time';
+
+  @override
+  String get generalInfoGroupLabel => 'GENERAL INFORMATION';
+
+  @override
+  String get organizationGroupLabel => 'ORGANIZATION AND LAYOUT';
+
+  @override
+  String get previewGroupLabel => 'PREVIEW';
+
+  @override
+  String get continueWatching => 'Continue watching';
+
+  @override
+  String get gradientPanelTitle => 'Gradient';
 }
