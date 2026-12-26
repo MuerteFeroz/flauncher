@@ -110,7 +110,16 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
         final bool highlightAnimationEnabled = context.select<SettingsService, bool>((s) => s.appHighlightAnimationEnabled);
         final bool showFocusBorder = highlightAnimationEnabled && shouldHighlight;
 
-        return AspectRatio(
+        // Aísla el repintado de cada tarjeta: sin esto, el sombreado/
+        // resplandor de foco de una tarjeta (que cambia en cada frame de su
+        // animación de escala, ~170ms) hacía que el motor de render
+        // volviera a rasterizar también las tarjetas vecinas de la misma
+        // fila. Medido con DevTools (Performance → Frame Analysis) en el
+        // dispositivo real: navegar con el mando entre tarjetas costaba
+        // ~30ms de Raster por frame, por encima del presupuesto de 16ms a
+        // 60fps, aun con el Build de la tarjeta en ~5ms.
+        return RepaintBoundary(
+          child: AspectRatio(
           aspectRatio: 16 / 9,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 170),
@@ -183,6 +192,7 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
                 ),
               ),
             ),
+          ),
           ),
         );
       },

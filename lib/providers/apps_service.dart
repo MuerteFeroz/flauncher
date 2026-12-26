@@ -71,6 +71,9 @@ class AppsService extends ChangeNotifier
 
           App application = App.fromSystem(applicationInfo);
           _applications[application.packageName] = application;
+          // Una app actualizada puede traer un ícono/banner nuevo.
+          _bannerCache.remove(application.packageName);
+          _iconCache.remove(application.packageName);
           break;
         case "PACKAGES_AVAILABLE":
           List<dynamic> applicationsInfo = event["activitiesInfo"];
@@ -86,6 +89,8 @@ class AppsService extends ChangeNotifier
           await _database.deleteApps([packageName]);
 
           App? application = _applications.remove(packageName);
+          _bannerCache.remove(packageName);
+          _iconCache.remove(packageName);
 
           if (application != null) {
             for (int categoryId in application.categoryOrders.keys) {
@@ -254,12 +259,23 @@ class AppsService extends ChangeNotifier
     }
   }
 
+  // Cada AppCard enfocada/reconstruida pedía de nuevo el banner/ícono al
+  // canal de plataforma (decodificar el Drawable de Android a PNG), aunque
+  // ya lo hubiera pedido antes: no había ninguna memoria entre un pedido y
+  // el siguiente. Medido con DevTools en el dispositivo real (FPRO-09/10):
+  // esto no resultó ser la causa del jank de foco (que es de Raster, por
+  // las sombras/resplandor), pero sí trabajo repetido y evitable del canal
+  // de plataforma — se invalida por paquete en PACKAGE_CHANGED/REMOVED más
+  // abajo, para no servir un ícono viejo tras una actualización de la app.
+  final Map<String, Future<Uint8List>> _bannerCache = {};
+  final Map<String, Future<Uint8List>> _iconCache = {};
+
   Future<Uint8List> getAppBanner(String packageName) {
-    return _fLauncherChannel.getApplicationBanner(packageName);
+    return _bannerCache.putIfAbsent(packageName, () => _fLauncherChannel.getApplicationBanner(packageName));
   }
 
   Future<Uint8List> getAppIcon(String packageName) {
-    return _fLauncherChannel.getApplicationIcon(packageName);
+    return _iconCache.putIfAbsent(packageName, () => _fLauncherChannel.getApplicationIcon(packageName));
   }
 
   Future<void> launchApp(App app) {
