@@ -303,7 +303,7 @@ de Fase 1+ como corresponda, con su propio paso de verificación antes de tocar 
 | FPRO-04 | **Verificado en dispositivo: no es un problema real** — cerrado sin cambio |
 | FPRO-05 | **Revisado, sin hallazgo** — delega correctamente en `ensureVisible` |
 | FPRO-06 | **Implementado y validado en dispositivo** (commit `a7f3451`) — color de texto por luminancia |
-| FPRO-07 | **Parte 1 implementada** (commit `d9eebe2`): tokens extraídos a `fpro_tokens.dart`, sin cambiar ningún valor. **Parte 2 pendiente**: unificar los 7 componentes en un `FProFocusFrame` único — redisño de API real, toca ~15 archivos consumidores, cada uno necesita re-verificación visual en el dispositivo |
+| FPRO-07 | **Implementado** (commits `d9eebe2` y `db14da3`): parte 1 extrajo los tokens a `fpro_tokens.dart`; parte 2 creó `FProFocusFrame` y migró `FProIconButton`, `FProColorSwatch`, `FProActionButton` y los selectores de chip/distribución de Secciones, que repetían el mismo patrón InkWell+hasFocus+AnimatedContainer cada uno por su cuenta. Verificado en el dispositivo: render idéntico. **Fuera de alcance a propósito**: `AppCard` y `SettingsCardTile` no se migraron — su estructura (imagen+Stack con escala, o el chequeo de `FocusHighlightMode.traditional`) difiere lo suficiente como para que forzarlos en el wrapper fuera un rediseño, no una unificación de un patrón ya idéntico |
 | FPRO-08 | **Decisión: no implementar** — irrelevante en un launcher 100% mando; corrige afirmación errónea sobre AppCard |
 | FPRO-09 | Requiere más información |
 | FPRO-10 | Requiere más información |
