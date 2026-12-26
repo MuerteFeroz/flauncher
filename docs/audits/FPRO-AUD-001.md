@@ -302,8 +302,8 @@ de Fase 1+ como corresponda, con su propio paso de verificación antes de tocar 
 | FPRO-03 | **Implementado** (commit `0ff4cef`) — token de generación en `_loadApps`; no reproducible visualmente, solo verificado por lectura de código |
 | FPRO-04 | **Verificado en dispositivo: no es un problema real** — cerrado sin cambio |
 | FPRO-05 | **Revisado, sin hallazgo** — delega correctamente en `ensureVisible` |
-| FPRO-06 | **Implementado y validado en dispositivo** (commit pendiente) — color de texto por luminancia |
-| FPRO-07 | Pendiente (Fase 2) |
+| FPRO-06 | **Implementado y validado en dispositivo** (commit `a7f3451`) — color de texto por luminancia |
+| FPRO-07 | **Parte 1 implementada** (commit `d9eebe2`): tokens extraídos a `fpro_tokens.dart`, sin cambiar ningún valor. **Parte 2 pendiente**: unificar los 7 componentes en un `FProFocusFrame` único — redisño de API real, toca ~15 archivos consumidores, cada uno necesita re-verificación visual en el dispositivo |
 | FPRO-08 | **Decisión: no implementar** — irrelevante en un launcher 100% mando; corrige afirmación errónea sobre AppCard |
 | FPRO-09 | Requiere más información |
 | FPRO-10 | Requiere más información |
