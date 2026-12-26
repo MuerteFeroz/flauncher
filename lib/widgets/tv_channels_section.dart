@@ -21,7 +21,7 @@ import 'dart:typed_data';
 import 'package:flauncher/models/tv_channel.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
-import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
+import 'package:flauncher/widgets/fpro/fpro_focus_border.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -230,14 +230,7 @@ class _TvProgramCardState extends State<_TvProgramCard> {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeOut,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: highlighted ? accent : Colors.transparent,
-                width: 3,
-              ),
-              boxShadow: FProFocusGlow.of(active: highlighted, color: accent, blurRadius: 16, opacity: 0.6),
-            ),
+            decoration: FProFocusBorder.of(active: highlighted, color: accent, blurRadius: 16, glowOpacity: 0.6),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(9),
               child: AspectRatio(

@@ -6,7 +6,7 @@ import 'package:flauncher/providers/focused_app_notifier.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/category_header.dart';
 import 'package:flauncher/widgets/focus_keyboard_listener.dart';
-import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
+import 'package:flauncher/widgets/fpro/fpro_focus_border.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
@@ -204,10 +204,12 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 170),
               curve: Curves.easeOut,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                border: highlighted ? Border.all(color: highlightColor, width: 3) : null,
-                boxShadow: FProFocusGlow.of(active: highlighted, color: highlightColor, blurRadius: 26, spreadRadius: 0),
+              decoration: FProFocusBorder.of(
+                active: highlighted,
+                color: highlightColor,
+                radius: 16,
+                blurRadius: 26,
+                spreadRadius: 0,
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(13),
