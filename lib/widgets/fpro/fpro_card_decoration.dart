@@ -68,4 +68,27 @@ class FProCardDecoration {
           opacity: glowOpacity,
         ),
       );
+
+  /// Variante "chip seleccionable": fondo tenue y oscuro cuando no está
+  /// seleccionada, tinte del acento cuando sí, y borde blanco + resplandor
+  /// al enfocarla. Antes este mismo [BoxDecoration] estaba duplicado letra
+  /// por letra entre los chips de "Tamaño de tarjetas" y las tarjetas de
+  /// "Distribución" (Fila/Cuadrícula) de Secciones.
+  static BoxDecoration selectable({
+    required bool selected,
+    required bool hasFocus,
+    required Color accent,
+    double radius = 10,
+    double selectedFillOpacity = 0.2,
+    double glowOpacity = 0.5,
+  }) =>
+      BoxDecoration(
+        color: selected ? accent.withOpacity(selectedFillOpacity) : const Color(0xFF1C212B),
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(
+          color: selected ? accent : (hasFocus ? Colors.white : Colors.white.withOpacity(0.12)),
+          width: selected ? 1.4 : (hasFocus ? 2 : 1),
+        ),
+        boxShadow: FProFocusGlow.of(active: hasFocus, color: accent, opacity: glowOpacity),
+      );
 }

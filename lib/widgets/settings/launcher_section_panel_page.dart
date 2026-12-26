@@ -24,6 +24,7 @@ import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/category_header.dart';
 import 'package:flauncher/widgets/confirm_dialog.dart';
 import 'package:flauncher/widgets/fpro/fpro_action_button.dart';
+import 'package:flauncher/widgets/fpro/fpro_card_decoration.dart';
 import 'package:flauncher/widgets/fpro/fpro_color_swatch.dart';
 import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
 import 'package:flauncher/widgets/fpro/fpro_icon_button.dart';
@@ -940,14 +941,11 @@ class _ChipOptionButtonState<T> extends State<_ChipOptionButton<T>> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: widget.selected ? accent.withOpacity(0.22) : const Color(0xFF1C212B),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: widget.selected ? accent : (_hasFocus ? Colors.white : Colors.white.withOpacity(0.12)),
-            width: widget.selected ? 1.4 : (_hasFocus ? 2 : 1),
-          ),
-          boxShadow: FProFocusGlow.of(active: _hasFocus, color: accent, opacity: 0.5),
+        decoration: FProCardDecoration.selectable(
+          selected: widget.selected,
+          hasFocus: _hasFocus,
+          accent: accent,
+          selectedFillOpacity: 0.22,
         ),
         child: Text(
           widget.option.label,
@@ -1029,14 +1027,12 @@ class _LayoutOptionCardState extends State<_LayoutOptionCard> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: widget.selected ? accent.withOpacity(0.18) : const Color(0xFF1C212B),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: widget.selected ? accent : (_hasFocus ? Colors.white : Colors.white.withOpacity(0.12)),
-            width: widget.selected ? 1.4 : (_hasFocus ? 2 : 1),
-          ),
-          boxShadow: FProFocusGlow.of(active: _hasFocus, color: accent, opacity: 0.5),
+        decoration: FProCardDecoration.selectable(
+          selected: widget.selected,
+          hasFocus: _hasFocus,
+          accent: accent,
+          radius: 12,
+          selectedFillOpacity: 0.18,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
