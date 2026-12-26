@@ -1,5 +1,5 @@
 import 'package:flauncher/providers/settings_service.dart';
-import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
+import 'package:flauncher/widgets/fpro/fpro_card_decoration.dart';
 import 'package:flauncher/widgets/fpro/fpro_icon_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -69,15 +69,7 @@ class _SettingsCardTileState extends State<SettingsCardTile> {
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeOut,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: BoxDecoration(
-              color: const Color(0xFF151922),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: highlighted ? accent : Colors.white.withOpacity(0.07),
-                width: highlighted ? 2 : 1,
-              ),
-              boxShadow: FProFocusGlow.of(active: highlighted, color: accent, blurRadius: 18),
-            ),
+            decoration: FProCardDecoration.focusable(active: highlighted, accent: accent),
             child: Row(
               children: [
                 FProIconBadge(icon: widget.icon, color: accent),

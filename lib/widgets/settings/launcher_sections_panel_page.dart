@@ -18,6 +18,7 @@
 
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/widgets/ensure_visible.dart';
+import 'package:flauncher/widgets/fpro/fpro_card_decoration.dart';
 import 'package:flauncher/widgets/fpro/fpro_icon_button.dart';
 import 'package:flauncher/widgets/settings/launcher_section_panel_page.dart';
 import 'package:flutter/material.dart';
@@ -87,11 +88,7 @@ class LauncherSectionsPanelPage extends StatelessWidget
         alignment: 0.5,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          decoration: BoxDecoration(
-            color: const Color(0xFF151922),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.white.withOpacity(0.07)),
-          ),
+          decoration: FProCardDecoration.plain(),
           child: Row(
             children: [
               Expanded(

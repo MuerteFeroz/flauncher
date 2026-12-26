@@ -23,6 +23,7 @@ import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/add_to_category_dialog.dart';
 import 'package:flauncher/widgets/application_info_panel.dart';
 import 'package:flauncher/widgets/ensure_visible.dart';
+import 'package:flauncher/widgets/fpro/fpro_card_decoration.dart';
 import 'package:flauncher/widgets/fpro/fpro_icon_button.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -157,11 +158,7 @@ class _AppListItemState extends State<_AppListItem>
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: const Color(0xFF151922),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.white.withOpacity(0.07)),
-        ),
+        decoration: FProCardDecoration.plain(),
         child: FutureBuilder(
           future: _iconLoadFuture,
           builder: (context, snapshot) {

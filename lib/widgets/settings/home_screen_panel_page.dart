@@ -18,7 +18,9 @@
 
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
+import 'package:flauncher/widgets/fpro/fpro_card_decoration.dart';
 import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
+import 'package:flauncher/widgets/fpro/fpro_icon_badge.dart';
 import 'package:flauncher/widgets/settings/settings_segmented_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -171,30 +173,13 @@ class _DarkeningSliderTileState extends State<_DarkeningSliderTile> {
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOut,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(
-            color: const Color(0xFF151922),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: hasFocus ? accent : Colors.white.withOpacity(0.07),
-              width: hasFocus ? 2 : 1,
-            ),
-            boxShadow: FProFocusGlow.of(active: hasFocus, color: accent, blurRadius: 18),
-          ),
+          decoration: FProCardDecoration.focusable(active: hasFocus, accent: accent),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: accent.withOpacity(0.16),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(Symbols.brightness_4_rounded, color: accent, size: 20),
-                  ),
+                  FProIconBadge(icon: Symbols.brightness_4_rounded, color: accent),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(

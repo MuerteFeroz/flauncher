@@ -1,5 +1,5 @@
 import 'package:flauncher/providers/settings_service.dart';
-import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
+import 'package:flauncher/widgets/fpro/fpro_card_decoration.dart';
 import 'package:flauncher/widgets/settings/launcher_sections_panel_page.dart';
 import 'package:flauncher/widgets/settings/settings_panel.dart';
 import 'package:flutter/material.dart';
@@ -54,14 +54,12 @@ class _EmptyCategoryCardState extends State<_EmptyCategoryCard> {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 170),
       curve: Curves.easeOut,
-      decoration: BoxDecoration(
-        color: const Color(0xFF151922),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: _hasFocus ? accent : Colors.white.withOpacity(0.12),
-          width: _hasFocus ? 2 : 1,
-        ),
-        boxShadow: FProFocusGlow.of(active: _hasFocus, color: accent, blurRadius: 18, opacity: 0.4),
+      decoration: FProCardDecoration.focusable(
+        active: _hasFocus,
+        accent: accent,
+        radius: 10,
+        idleBorderOpacity: 0.12,
+        glowOpacity: 0.4,
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(

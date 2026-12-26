@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'package:flauncher/widgets/fpro/fpro_card_decoration.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:flauncher/l10n/generated/app_localizations.dart';
@@ -71,10 +72,9 @@ class _ConfirmDialog extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 420),
         child: Container(
           padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-          decoration: BoxDecoration(
-            color: const Color(0xFF151922),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white.withOpacity(0.08)),
+          decoration: FProCardDecoration.plain(
+            radius: 20,
+            borderOpacity: 0.08,
             boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 24, offset: Offset(0, 8))],
           ),
           child: Column(
