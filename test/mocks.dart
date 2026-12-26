@@ -20,6 +20,8 @@ import 'dart:math';
 
 import 'package:flauncher/database.dart';
 import 'package:flauncher/flauncher_channel.dart';
+import 'package:flauncher/models/app.dart';
+import 'package:flauncher/models/category.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
@@ -67,8 +69,8 @@ Category fakeCategory({
       id: Random().nextInt(1 << 32),
       name: name,
       sort: sort,
-      _sectionType: type,
-      _rowHeight: rowHeight,
+      type: type,
+      rowHeight: rowHeight,
       columnsCount: columnsCount,
       order: order,
     );
