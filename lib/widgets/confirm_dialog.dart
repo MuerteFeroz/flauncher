@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'package:flauncher/widgets/fpro/fpro_action_button.dart';
 import 'package:flauncher/widgets/fpro/fpro_card_decoration.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -104,29 +105,20 @@ class _ConfirmDialog extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: OutlinedButton(
+                    child: FProActionButton(
+                      label: localizations.cancel,
+                      color: Colors.white,
+                      filled: false,
                       autofocus: true,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: BorderSide(color: Colors.white.withOpacity(0.24)),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
                       onPressed: () => Navigator.of(context).pop(false),
-                      child: Text(localizations.cancel),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red[400],
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
+                    child: FProActionButton(
+                      label: confirmLabel,
+                      color: Colors.red[400]!,
                       onPressed: () => Navigator.of(context).pop(true),
-                      child: Text(confirmLabel),
                     ),
                   ),
                 ],

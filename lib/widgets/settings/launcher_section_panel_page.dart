@@ -23,6 +23,7 @@ import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/category_header.dart';
 import 'package:flauncher/widgets/confirm_dialog.dart';
+import 'package:flauncher/widgets/fpro/fpro_action_button.dart';
 import 'package:flauncher/widgets/fpro/fpro_color_swatch.dart';
 import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
 import 'package:flauncher/widgets/fpro/fpro_icon_button.dart';
@@ -229,7 +230,7 @@ class LauncherSectionPanelPage extends StatelessWidget
                 child: Row(
                   children: [
                     Expanded(
-                      child: _ProActionButton(
+                      child: FProActionButton(
                         label: localizations.cancel,
                         color: Colors.white,
                         filled: false,
@@ -250,7 +251,7 @@ class LauncherSectionPanelPage extends StatelessWidget
                             };
                           }
 
-                          return _ProActionButton(
+                          return FProActionButton(
                             label: localizations.save,
                             color: Colors.greenAccent[700]!,
                             onPressed: onSavePressed,
@@ -1238,79 +1239,6 @@ class _DropdownChip extends StatelessWidget {
 
 Widget _listTile(BuildContext context, Widget title, Widget subtitle, {Widget? trailing}) =>
     _FormCardTile(title: title, subtitle: subtitle, trailing: trailing);
-
-/// Botón de acción con estilo "pro": el `ElevatedButton` de Material por
-/// defecto apenas mostraba el foco del mando sobre un fondo de color. Este
-/// widget dibuja un anillo y un resplandor bien visibles al enfocarse, y
-/// atenúa fondo/texto cuando `onPressed` es nulo (acción deshabilitada).
-class _ProActionButton extends StatefulWidget {
-  final String label;
-  final Color color;
-  final VoidCallback? onPressed;
-  final bool autofocus;
-  // "Cancelar" ya no es un botón rojo más debajo de "Guardar": es una
-  // acción secundaria con solo un borde sutil, al lado de "Guardar" en vez
-  // de abajo, acorde a la sugerencia de ChatGPT de bajar el ruido visual
-  // del formulario.
-  final bool filled;
-
-  const _ProActionButton({
-    required this.label,
-    required this.color,
-    required this.onPressed,
-    this.autofocus = false,
-    this.filled = true,
-  });
-
-  @override
-  State<_ProActionButton> createState() => _ProActionButtonState();
-}
-
-class _ProActionButtonState extends State<_ProActionButton> {
-  bool _hasFocus = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool enabled = widget.onPressed != null;
-    final Color background = widget.filled
-        ? (enabled ? widget.color : Colors.white.withOpacity(0.08))
-        : Colors.transparent;
-    final Color textColor = widget.filled
-        ? (enabled ? Colors.white : Colors.white.withOpacity(0.35))
-        : (enabled ? Colors.white.withOpacity(0.85) : Colors.white.withOpacity(0.3));
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        autofocus: widget.autofocus,
-        canRequestFocus: enabled,
-        onFocusChange: (hasFocus) => setState(() => _hasFocus = hasFocus),
-        onTap: widget.onPressed,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 120),
-          padding: const EdgeInsets.symmetric(vertical: 9),
-          decoration: BoxDecoration(
-            color: background,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: _hasFocus
-                  ? Colors.white
-                  : (widget.filled ? Colors.transparent : Colors.white.withOpacity(0.18)),
-              width: 2,
-            ),
-            boxShadow: FProFocusGlow.of(active: _hasFocus, color: widget.color, blurRadius: 18, opacity: 0.55),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            widget.label,
-            style: TextStyle(color: textColor, fontWeight: FontWeight.bold, fontSize: 14),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 /// Tarjeta de un campo del formulario de Secciones, con el mismo estilo
 /// "pro" que el resto de Ajustes: se resalta con el color de tema apenas
