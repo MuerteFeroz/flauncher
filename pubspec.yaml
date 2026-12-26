@@ -26,6 +26,7 @@ dependencies:
     sdk: flutter
   format: any
   material_symbols_icons: ^4.2960.0
+  palette_generator: ^0.3.3+7
 
 dev_dependencies:
   flutter_test:

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/focused_app_notifier.dart';
@@ -10,17 +9,51 @@ import 'package:flauncher/widgets/fpro/fpro_focus_border.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
+import 'package:palette_generator/palette_generator.dart';
 import 'package:provider/provider.dart';
 
 import '../models/app.dart';
 import '../models/category.dart';
+import '../models/tv_channel.dart';
 
 const _selectKeys = [LogicalKeyboardKey.select, LogicalKeyboardKey.enter, LogicalKeyboardKey.gameButtonA];
 
-/// Banner destacado, rotando entre los banners reales (Android TV) de las
-/// apps de la categoría "Favoritos", al estilo del carrusel superior del
-/// menú nativo del TV box. Navegable con el mando: izquierda/derecha cambia
-/// de app destacada, seleccionar la abre.
+/// Cuántos programas de "Continuar viendo" entran como máximo al carrusel
+/// destacado (protagonismo, pero sin que opaquen del todo a las apps).
+const _maxContinuingItems = 4;
+
+enum _FeaturedKind { continuing, app }
+
+/// Un ítem del carrusel: o bien contenido real en progreso (de "Continuar
+/// viendo"), o bien una app destacada (su banner estático de Android TV).
+class _FeaturedItem {
+  final _FeaturedKind kind;
+  final String key;
+  final ImageProvider image;
+  final TvProgram? program;
+  final App? app;
+  Color? dominantColor;
+
+  _FeaturedItem.continuing(TvProgram program, this.image)
+      : kind = _FeaturedKind.continuing,
+        key = "program-${program.id}",
+        program = program,
+        app = null;
+
+  _FeaturedItem.app(App app, this.image)
+      : kind = _FeaturedKind.app,
+        key = "app-${app.packageName}",
+        program = null,
+        app = app;
+}
+
+/// Carrusel destacado de la pantalla de inicio. Da protagonismo al contenido
+/// real que el usuario venía viendo ("Continuar viendo", vía el sistema de
+/// Canales de Android TV) y, para completar, rota también por las apps de la
+/// sección "Favoritos" — mostrando su banner como una composición de marca
+/// (color dominante + degradado) en vez de estirar el logo a pantalla
+/// completa. Navegable con el mando: izquierda/derecha cambia de ítem,
+/// seleccionar lo abre/continúa.
 class FeaturedBanner extends StatefulWidget {
   final AppsService appsService;
 
@@ -35,24 +68,28 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
   static const Duration _crossfadeDuration = Duration(milliseconds: 500);
 
   final Map<String, Uint8List?> _bannerCache = {};
+  final Map<String, Color?> _paletteCache = {};
 
   Timer? _timer;
   int _index = 0;
+  List<_FeaturedItem> _continuingItems = [];
+  List<_FeaturedItem> _appItems = [];
   List<_FeaturedItem> _items = [];
-  String _loadedKey = "";
+  String _loadedAppsKey = "";
   bool _hasFocus = false;
 
   @override
   void initState() {
     super.initState();
     FocusManager.instance.addHighlightModeListener(_focusHighlightModeChanged);
-    _maybeReload();
+    _loadContinuing();
+    _maybeReloadApps();
   }
 
   @override
   void didUpdateWidget(covariant FeaturedBanner oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _maybeReload();
+    _maybeReloadApps();
   }
 
   @override
@@ -75,16 +112,34 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
 
   List<App> get _candidates => _sourceCategory?.applications ?? const [];
 
-  void _maybeReload() {
+  Future<void> _loadContinuing() async {
+    final programs = await widget.appsService.getWatchNextPrograms();
+    final List<_FeaturedItem> items = [];
+
+    for (final program in programs.take(_maxContinuingItems)) {
+      final bytes = await widget.appsService.getProgramPoster(program.posterArtUri);
+      if (bytes.isNotEmpty) {
+        items.add(_FeaturedItem.continuing(program, MemoryImage(bytes)));
+      }
+    }
+
+    if (!mounted) {
+      return;
+    }
+    _continuingItems = items;
+    _rebuildItems();
+  }
+
+  void _maybeReloadApps() {
     final candidates = _candidates;
     final key = candidates.map((app) => app.packageName).join(",");
-    if (key != _loadedKey) {
-      _loadedKey = key;
-      _loadBanners(candidates);
+    if (key != _loadedAppsKey) {
+      _loadedAppsKey = key;
+      _loadApps(candidates);
     }
   }
 
-  Future<void> _loadBanners(List<App> candidates) async {
+  Future<void> _loadApps(List<App> candidates) async {
     final List<_FeaturedItem> items = [];
 
     for (final app in candidates) {
@@ -93,22 +148,48 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
         bytes = await widget.appsService.getAppBanner(app.packageName);
         _bannerCache[app.packageName] = bytes;
       }
-      if (bytes.isNotEmpty) {
-        items.add(_FeaturedItem(app, MemoryImage(bytes)));
+      if (bytes.isEmpty) {
+        continue;
       }
+
+      final image = MemoryImage(bytes);
+      final item = _FeaturedItem.app(app, image);
+      item.dominantColor = await _dominantColorFor(app.packageName, image);
+      items.add(item);
     }
 
     if (!mounted) {
       return;
     }
+    _appItems = items;
+    _rebuildItems();
+  }
 
+  Future<Color?> _dominantColorFor(String packageName, ImageProvider image) async {
+    if (_paletteCache.containsKey(packageName)) {
+      return _paletteCache[packageName];
+    }
+    Color? color;
+    try {
+      final palette = await PaletteGenerator.fromImageProvider(image, maximumColorCount: 12);
+      color = palette.dominantColor?.color ?? palette.vibrantColor?.color ?? palette.mutedColor?.color;
+    } catch (_) {
+      color = null;
+    }
+    _paletteCache[packageName] = color;
+    return color;
+  }
+
+  void _rebuildItems() {
+    if (!mounted) {
+      return;
+    }
     setState(() {
-      _items = items;
+      _items = [..._continuingItems, ..._appItems];
       if (_index >= _items.length) {
         _index = 0;
       }
     });
-
     _restartTimer();
   }
 
@@ -137,7 +218,12 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
     if (_items.isEmpty) {
       return;
     }
-    widget.appsService.launchApp(_items[_index].app);
+    final item = _items[_index];
+    if (item.kind == _FeaturedKind.continuing) {
+      widget.appsService.launchProgram(item.program!);
+    } else {
+      widget.appsService.launchApp(item.app!);
+    }
   }
 
   KeyEventResult _onPressed(LogicalKeyboardKey key) {
@@ -196,6 +282,13 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
               ? CategoryHeader.accentFor(category, themeAccent: highlightColor)
               : highlightColor;
 
+          final bool isContinuing = item.kind == _FeaturedKind.continuing;
+          final Color labelAccent = isContinuing ? highlightColor : categoryAccent;
+          final String eyebrow = isContinuing ? "CONTINUAR VIENDO" : "DESTACADO";
+          final String? eyebrowSecondary = isContinuing ? item.program!.appLabel : category?.name;
+          final String title = isContinuing ? item.program!.title : item.app!.name;
+          final String actionLabel = isContinuing ? "Continuar" : "Abrir";
+
           return InkWell(
             focusColor: Colors.transparent,
             onTap: _launchCurrent,
@@ -231,11 +324,18 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
                             if (currentChild != null) currentChild,
                           ],
                         ),
-                        child: Image(
-                          key: ValueKey(item.app.packageName),
-                          image: item.image,
-                          fit: BoxFit.cover,
-                        ),
+                        child: isContinuing
+                            ? Image(
+                                key: ValueKey(item.key),
+                                image: item.image,
+                                fit: BoxFit.cover,
+                              )
+                            : _AppBrandHero(
+                                key: ValueKey(item.key),
+                                image: item.image,
+                                dominantColor: item.dominantColor,
+                                fallbackColor: highlightColor,
+                              ),
                       ),
                       Positioned.fill(
                         child: DecoratedBox(
@@ -286,26 +386,26 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
                                     width: 4,
                                     height: 14,
                                     decoration: BoxDecoration(
-                                      color: categoryAccent,
+                                      color: labelAccent,
                                       borderRadius: BorderRadius.circular(2),
                                     ),
                                   ),
                                   const SizedBox(width: 8),
                                   Text(
-                                    "DESTACADO",
+                                    eyebrow,
                                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                       color: Colors.white,
                                       fontWeight: FontWeight.bold,
                                       letterSpacing: 2,
                                     ),
                                   ),
-                                  if (category != null) ...[
+                                  if (eyebrowSecondary != null && eyebrowSecondary.isNotEmpty) ...[
                                     Text(
                                       "  ·  ",
                                       style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Colors.white38),
                                     ),
                                     Text(
-                                      category.name,
+                                      eyebrowSecondary,
                                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                         color: Colors.white60,
                                         letterSpacing: 1,
@@ -316,7 +416,7 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                item.app.name,
+                                title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
@@ -338,7 +438,7 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
                                     Icon(Symbols.play_arrow_rounded, color: Color.lerp(Colors.black, highlightColor, 0.65), size: 18),
                                     const SizedBox(width: 6),
                                     Text(
-                                      "Abrir",
+                                      actionLabel,
                                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
                                         color: Color.lerp(Colors.black, highlightColor, 0.65),
                                         fontWeight: FontWeight.bold,
@@ -382,9 +482,53 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
   }
 }
 
-class _FeaturedItem {
-  final App app;
+/// Fondo para un banner de app que solo trae su logo estático de Android TV
+/// (recurso `android:banner`): en vez de estirarlo a pantalla completa
+/// (`BoxFit.cover`, que lo pixela y recorta), lo muestra a tamaño contenido
+/// sobre un campo de color generado a partir del color dominante de la
+/// propia imagen — una "composición de marca" en vez de un logo gigante.
+class _AppBrandHero extends StatelessWidget {
   final ImageProvider image;
+  final Color? dominantColor;
+  final Color fallbackColor;
 
-  _FeaturedItem(this.app, this.image);
+  const _AppBrandHero({super.key, required this.image, required this.dominantColor, required this.fallbackColor});
+
+  @override
+  Widget build(BuildContext context) {
+    final Color base = _baseColor;
+
+    return LayoutBuilder(
+      builder: (context, constraints) => Stack(
+        fit: StackFit.expand,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: const Alignment(0.55, -0.1),
+                radius: 1.3,
+                colors: [Color.lerp(base, Colors.white, 0.14)!, base],
+              ),
+            ),
+          ),
+          Positioned(
+            right: constraints.maxWidth * 0.08,
+            top: constraints.maxHeight * 0.18,
+            bottom: constraints.maxHeight * 0.18,
+            width: constraints.maxWidth * 0.34,
+            child: Image(image: image, fit: BoxFit.contain),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Color get _baseColor {
+    final color = dominantColor ?? fallbackColor;
+    final hsl = HSLColor.fromColor(color);
+    return hsl
+        .withLightness(hsl.lightness.clamp(0.14, 0.4))
+        .withSaturation((hsl.saturation * 1.1).clamp(0.0, 1.0))
+        .toColor();
+  }
 }
