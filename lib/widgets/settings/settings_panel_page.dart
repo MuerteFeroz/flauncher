@@ -47,7 +47,9 @@ class SettingsPanelPage extends StatelessWidget {
     return Column(
       children: [
         Text(localizations.settings, style: Theme.of(context).textTheme.titleLarge),
-        const Divider(),
+        const SizedBox(height: 8),
+        Divider(color: Colors.white.withOpacity(0.08), thickness: 1, height: 1),
+        const SizedBox(height: 4),
         Expanded(
           child: SingleChildScrollView(
             child: Column(

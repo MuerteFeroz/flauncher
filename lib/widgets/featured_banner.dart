@@ -77,6 +77,9 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
   List<_FeaturedItem> _items = [];
   String _loadedAppsKey = "";
   bool _hasFocus = false;
+  // Si una ruta modal (Ajustes, un diálogo de confirmación...) está cubriendo
+  // esta pantalla: no tiene sentido seguir rotando un banner que no se ve.
+  bool _routeIsCurrent = true;
 
   @override
   void initState() {
@@ -90,6 +93,16 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
   void didUpdateWidget(covariant FeaturedBanner oldWidget) {
     super.didUpdateWidget(oldWidget);
     _maybeReloadApps();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final bool isCurrent = ModalRoute.of(context)?.isCurrent ?? true;
+    if (isCurrent != _routeIsCurrent) {
+      _routeIsCurrent = isCurrent;
+      _restartTimer();
+    }
   }
 
   @override
@@ -195,7 +208,7 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
 
   void _restartTimer() {
     _timer?.cancel();
-    if (_items.length > 1 && !_hasFocus) {
+    if (_items.length > 1 && !_hasFocus && _routeIsCurrent) {
       _timer = Timer.periodic(_rotationInterval, (_) {
         if (!mounted) {
           return;
@@ -311,7 +324,10 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
                   // una relación más panorámica le da más presencia, al
                   // estilo del carrusel superior del menú nativo del TV box,
                   // sin que la franja de texto quede desproporcionadamente alta.
-                  aspectRatio: 3.4,
+                  // 3.9 en vez de 3.4: algo menos alto, para que el resto de
+                  // la pantalla (Continuar viendo, categorías) no quede tan
+                  // empujado hacia abajo.
+                  aspectRatio: 3.9,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [

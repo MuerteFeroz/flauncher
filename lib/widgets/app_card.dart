@@ -120,7 +120,7 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
             // tarjeta.
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
-              boxShadow: FProFocusGlow.of(active: shouldHighlight, color: accent, blurRadius: 22, spreadRadius: 2, opacity: 0.55),
+              boxShadow: FProFocusGlow.of(active: shouldHighlight, color: accent, blurRadius: 18, spreadRadius: 1, opacity: 0.4),
             ),
             child: Material(
               borderRadius: BorderRadius.circular(8),

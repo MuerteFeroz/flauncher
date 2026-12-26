@@ -24,8 +24,35 @@ class FocusedAppInfoBar extends StatelessWidget {
           child: child,
         ),
       ),
+      // Sin ninguna app enfocada (p. ej. al abrir el launcher, o con foco en
+      // el banner destacado) la barra quedaba en blanco del lado izquierdo:
+      // mostrar la identidad del launcher ahí evita ese vacío.
       child: app == null
-          ? const SizedBox.shrink(key: ValueKey("empty"))
+          ? Padding(
+              key: const ValueKey("empty"),
+              padding: const EdgeInsets.only(left: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    "FLauncher",
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white70,
+                      shadows: const [Shadow(color: Colors.black54, offset: Offset(0, 2), blurRadius: 8)],
+                    ),
+                  ),
+                  Text(
+                    "Pro",
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: accent,
+                      shadows: const [Shadow(color: Colors.black54, offset: Offset(0, 2), blurRadius: 8)],
+                    ),
+                  ),
+                ],
+              ),
+            )
           : Padding(
               key: ValueKey(app.packageName),
               padding: const EdgeInsets.only(left: 8),

@@ -53,7 +53,7 @@ class _SettingsCardTileState extends State<SettingsCardTile> {
     final bool highlighted = _hasFocus && FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -68,7 +68,7 @@ class _SettingsCardTileState extends State<SettingsCardTile> {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeOut,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
             decoration: FProCardDecoration.focusable(active: highlighted, accent: accent),
             child: Row(
               children: [

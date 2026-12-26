@@ -61,6 +61,7 @@ class NetworkWidget extends StatelessWidget
         }
 
         return Icon(iconData,
+          size: 24,
           shadows: const [
            Shadow(
              color: Colors.black54,

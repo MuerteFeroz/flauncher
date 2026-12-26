@@ -52,10 +52,10 @@ class _FocusAwareAppBarState extends State<FocusAwareAppBar>
         title: const FocusedAppInfoBar(),
         actions: [
           IconButton(
-            padding: const EdgeInsets.all(2),
-            constraints: const BoxConstraints(),
-            splashRadius: 20,
+            iconSize: 24,
+            splashRadius: 24,
             icon: const Icon(Symbols.settings_rounded,
+              size: 24,
               shadows: [
                 Shadow(color: Colors.black54, blurRadius: 8, offset: Offset(0, 2))
               ],
@@ -88,11 +88,17 @@ class _FocusAwareAppBarState extends State<FocusAwareAppBar>
                 return Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // La hora es el dato que más importa de un vistazo (y el
+                    // único visible en pantallas de reposo): más grande y en
+                    // negrita. La fecha, al lado, en un tamaño y peso menor,
+                    // como un dato secundario.
                     if (dateTimeSettings.showDateInStatusBar)
                       Flexible(
                           child: DateTimeWidget(dateTimeSettings.dateFormat,
                             updateInterval: const Duration(minutes: 1),
-                            textStyle: Theme.of(context).textTheme.titleLarge!.copyWith(
+                            textStyle: Theme.of(context).textTheme.titleMedium!.copyWith(
+                              fontWeight: FontWeight.normal,
+                              color: Colors.white70,
                               shadows: [
                                 const Shadow(color: Colors.black54, offset: Offset(0, 2), blurRadius: 8)
                               ],
@@ -105,6 +111,7 @@ class _FocusAwareAppBarState extends State<FocusAwareAppBar>
                       Flexible(
                         child: DateTimeWidget(dateTimeSettings.timeFormat,
                           textStyle: Theme.of(context).textTheme.titleLarge!.copyWith(
+                            fontWeight: FontWeight.bold,
                             shadows: [
                               const Shadow(color: Colors.black54, offset: Offset(0, 2), blurRadius: 8)
                             ],
