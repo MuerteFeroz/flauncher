@@ -47,7 +47,7 @@ class RemoteControlPanelPage extends StatelessWidget {
                     autofocus: true,
                     icon: Symbols.filter_center_focus_rounded,
                     title: localizations.appCardHighlightAnimation,
-                    subtitle: "Resaltar la app enfocada con el mando",
+                    subtitle: "Mostrar un borde blanco en la app enfocada (el resplandor de color se ve siempre)",
                     value: settingsService.appHighlightAnimationEnabled,
                     onChanged: (value) => settingsService.setAppHighlightAnimationEnabled(value),
                   ),

@@ -25,7 +25,6 @@ import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/application_info_panel.dart';
 import 'package:flauncher/widgets/category_header.dart';
 import 'package:flauncher/widgets/focus_keyboard_listener.dart';
-import 'package:flauncher/widgets/fpro/fpro_focus_border.dart';
 import 'package:flauncher/widgets/fpro/fpro_focus_glow.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -105,6 +104,11 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
         final bool shouldHighlight = _shouldHighlight(context);
         final Color themeAccent = context.select<SettingsService, Color>((s) => s.highlightColor);
         final Color accent = CategoryHeader.accentFor(widget.category, themeAccent: themeAccent);
+        // El borde (ver más abajo) depende de esta preferencia; el halo, no:
+        // así, aunque el usuario la apague, el foco nunca deja de ser visible
+        // (lo único que se pierde es el borde, no el resplandor de color).
+        final bool highlightAnimationEnabled = context.select<SettingsService, bool>((s) => s.appHighlightAnimationEnabled);
+        final bool showFocusBorder = highlightAnimationEnabled && shouldHighlight;
 
         return AspectRatio(
           aspectRatio: 16 / 9,
@@ -113,77 +117,70 @@ class _AppCardState extends State<AppCard> with AutomaticKeepAliveClientMixin {
             curve: Curves.easeOut,
             transformAlignment: Alignment.center,
             transform: _scaleTransform(context),
-            // Resplandor de foco que se proyecta hacia afuera de la tarjeta:
-            // va en este Container (no clippeado), a diferencia del borde de
-            // highlightColor de más abajo, que vive dentro del Material con
-            // clipBehavior y por eso nunca se ve fuera del borde de la
-            // tarjeta.
+            // Único punto donde se pinta el foco: el halo se proyecta hacia
+            // afuera (boxShadow) y el borde queda sobre el borde exacto de
+            // este Container, es decir, afuera del Material/imagen de más
+            // abajo (que vive detrás del Padding de 2px). Antes había un
+            // segundo borde+boxShadow pintado dentro del Stack, encima de la
+            // imagen: ese boxShadow interior quedaba recortado sin uso por el
+            // clip del Material (puro cómputo desperdiciado) y el borde sí se
+            // veía, pero tapando 2px del arte original de la app en vez de
+            // enmarcarla desde afuera.
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: showFocusBorder ? Colors.white : Colors.transparent, width: 2),
               boxShadow: FProFocusGlow.of(active: shouldHighlight, color: accent, blurRadius: 18, spreadRadius: 1, opacity: 0.4),
             ),
-            child: Material(
-              borderRadius: BorderRadius.circular(8),
-              clipBehavior: Clip.antiAlias,
-              elevation: shouldHighlight ? 16 : 0,
-              shadowColor: Colors.black,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  InkWell(
-                    autofocus: widget.autofocus,
-                    focusColor: Colors.transparent,
-                    child: _appImage(),
-                    onTap: () => _onPressed(context, LogicalKeyboardKey.enter),
-                    onLongPress: () => _onLongPress(context, LogicalKeyboardKey.enter),
-                    onFocusChange: (focused) {
-                      widget.onFocusChanged?.call(focused);
-                      if (focused) {
-                        // Se pospone un frame: justo al cambiar el foco, el
-                        // ListView puede no haber terminado de calcular su
-                        // extensión real de scroll (sobre todo en el
-                        // autofocus inicial al abrir la app), y el cálculo
-                        // de hacia dónde desplazarse sale mal, quedando sin
-                        // anclar a la izquierda.
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (context.mounted) {
-                            _ensureVisibleLeftAnchored(context);
-                          }
-                        });
-                        context.read<FocusedAppNotifier>().show(widget.application, widget.category.name);
-                        context.read<SettingsService>().setLastFocusedAppPackageNameSilently(widget.application.packageName);
-                      }
-                    },
+            child: Padding(
+              // Hueco constante para el borde de foco: así la imagen nunca
+              // cambia de tamaño al enfocar/desenfocar (el padding está
+              // siempre, el borde solo cambia de color).
+              padding: const EdgeInsets.all(2),
+              child: Material(
+                borderRadius: BorderRadius.circular(6),
+                clipBehavior: Clip.antiAlias,
+                elevation: shouldHighlight ? 16 : 0,
+                shadowColor: Colors.black,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    InkWell(
+                      autofocus: widget.autofocus,
+                      focusColor: Colors.transparent,
+                      child: _appImage(),
+                      onTap: () => _onPressed(context, LogicalKeyboardKey.enter),
+                      onLongPress: () => _onLongPress(context, LogicalKeyboardKey.enter),
+                      onFocusChange: (focused) {
+                        widget.onFocusChanged?.call(focused);
+                        if (focused) {
+                          // Se pospone un frame: justo al cambiar el foco, el
+                          // ListView puede no haber terminado de calcular su
+                          // extensión real de scroll (sobre todo en el
+                          // autofocus inicial al abrir la app), y el cálculo
+                          // de hacia dónde desplazarse sale mal, quedando sin
+                          // anclar a la izquierda.
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (context.mounted) {
+                              _ensureVisibleLeftAnchored(context);
+                            }
+                          });
+                          context.read<FocusedAppNotifier>().show(widget.application, widget.category.name, accent);
+                          context.read<SettingsService>().setLastFocusedAppPackageNameSilently(widget.application.packageName);
+                        }
+                      },
 
-                  ),
-                  if (_moving) ..._arrows(),
-                  IgnorePointer(
-                    child: AnimatedOpacity(
-                      duration: const Duration(milliseconds: 200),
-                      curve: Curves.easeInOut,
-                      opacity: shouldHighlight ? 0 : 0.10,
-                      child: Container(color: Colors.black),
                     ),
-                  ),
-                  Selector<SettingsService, bool>(
-                    // El halo de este borde usa el acento de categoría
-                    // (calculado más arriba, no el de aquí abajo): así solo
-                    // hay un color de foco en juego, en vez de competir con
-                    // el resplandor exterior de la propia tarjeta (que ya es
-                    // el de la categoría) o con el color propio de la app.
-                    selector: (_, settingsService) => settingsService.appHighlightAnimationEnabled && shouldHighlight,
-                    builder: (context, highlight, _) => IgnorePointer(
+                    if (_moving) ..._arrows(),
+                    IgnorePointer(
                       child: AnimatedOpacity(
-                        duration: const Duration(milliseconds: 220),
-                        curve: Curves.easeOut,
-                        opacity: highlight ? 1 : 0,
-                        child: Container(
-                          decoration: FProFocusBorder.of(active: true, color: accent, radius: 8, blurRadius: 26, spreadRadius: 0),
-                        ),
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeInOut,
+                        opacity: shouldHighlight ? 0 : 0.10,
+                        child: Container(color: Colors.black),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

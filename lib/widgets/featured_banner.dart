@@ -76,6 +76,12 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
   List<_FeaturedItem> _appItems = [];
   List<_FeaturedItem> _items = [];
   String _loadedAppsKey = "";
+  // Si dos recargas de apps quedan en vuelo a la vez (p. ej. el usuario edita
+  // Favoritos dos veces seguido), la más vieja no debe poder pisar el
+  // resultado de la más nueva al terminar después: cada _loadApps() guarda
+  // con qué generación arrancó y solo aplica su resultado si sigue siendo la
+  // generación vigente.
+  int _appsLoadGeneration = 0;
   bool _hasFocus = false;
   // Si una ruta modal (Ajustes, un diálogo de confirmación...) está cubriendo
   // esta pantalla: no tiene sentido seguir rotando un banner que no se ve.
@@ -148,11 +154,11 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
     final key = candidates.map((app) => app.packageName).join(",");
     if (key != _loadedAppsKey) {
       _loadedAppsKey = key;
-      _loadApps(candidates);
+      _loadApps(candidates, ++_appsLoadGeneration);
     }
   }
 
-  Future<void> _loadApps(List<App> candidates) async {
+  Future<void> _loadApps(List<App> candidates, int generation) async {
     final List<_FeaturedItem> items = [];
 
     for (final app in candidates) {
@@ -171,7 +177,7 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
       items.add(item);
     }
 
-    if (!mounted) {
+    if (!mounted || generation != _appsLoadGeneration) {
       return;
     }
     _appItems = items;

@@ -13,6 +13,7 @@ class FocusedAppInfoBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final App? app = context.select<FocusedAppNotifier, App?>((n) => n.app);
     final categoryName = context.select<FocusedAppNotifier, String?>((n) => n.categoryName);
+    final Color? categoryAccent = context.select<FocusedAppNotifier, Color?>((n) => n.categoryAccent);
     final Color accent = context.select<SettingsService, Color>((s) => s.highlightColor);
 
     return AnimatedSwitcher(
@@ -78,7 +79,10 @@ class FocusedAppInfoBar extends StatelessWidget {
                           width: 6,
                           height: 6,
                           margin: const EdgeInsets.only(right: 6),
-                          decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+                          // Color de la categoría en sí (coherente con el halo
+                          // que esa misma categoría muestra en sus tarjetas),
+                          // no el acento de tema del launcher.
+                          decoration: BoxDecoration(color: categoryAccent ?? accent, shape: BoxShape.circle),
                         ),
                         Text(
                           categoryName,
